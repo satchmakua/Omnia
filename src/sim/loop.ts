@@ -1,3 +1,5 @@
+// The simulation's heartbeat: `tick` runs every system once, in a fixed and
+// deterministic order, and `runTicks` advances a run by many ticks.
 import type { World } from './ecs.ts';
 import type { EntityId } from './ecs.ts';
 import type { RNG } from './rng.ts';

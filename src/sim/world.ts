@@ -1,3 +1,5 @@
+// Building a world from a config: the terrain and its islands, the backstory, the
+// flora, fauna and founding folk, and the singleton stores every system reads.
 import { World } from './ecs.ts';
 import { createRNG, rngFloat } from './rng.ts';
 import {

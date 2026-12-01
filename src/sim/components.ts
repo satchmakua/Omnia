@@ -1,3 +1,6 @@
+// Every ECS component: the `C_*` name a world stores it under, and the shape it has.
+// Agents carry their body, mind, means and ties; the map carries its flora, fauna and
+// buildings; singletons hold the clock, the markets, the stores and the records.
 export const C_POSITION  = 'Position';
 export const C_NEEDS     = 'Needs';
 export const C_WALLET    = 'Wallet';
