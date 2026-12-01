@@ -199,9 +199,16 @@ function dominantTheme(prompt: string): string {
   return bestTheme;
 }
 
+/** The deterministic default provider: answers from fixed tables, keyed by the prompt. */
 export class StubProvider implements AIProvider {
   readonly name = 'stub';
 
+  /**
+   * Answer a prompt from the tables, in the register its cue word asks for.
+   *
+   * @param prompt - The prompt.
+   * @returns The answer.
+   */
   completeSync(prompt: string): string {
     const mode = promptMode(prompt);
     // The alignment voice (M13 s2): an aligned soul speaks about half its lines in its own
@@ -217,10 +224,22 @@ export class StubProvider implements AIProvider {
     return options[hashString(prompt) % options.length];
   }
 
+  /**
+   * Answer a prompt from the tables, as a promise.
+   *
+   * @param prompt - The prompt.
+   * @returns The answer.
+   */
   complete(prompt: string): Promise<string> {
     return Promise.resolve(this.completeSync(prompt));
   }
 
+  /**
+   * Embed text with the deterministic hash embedding.
+   *
+   * @param text - The text to embed.
+   * @returns A unit vector.
+   */
   embed(text: string): number[] {
     return embedText(text);
   }

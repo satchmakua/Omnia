@@ -4,20 +4,42 @@
 // archaeology, later). The store is bounded; the oldest lost relics prune. Pure helpers.
 import type { ArtifactsData, Artifact } from '../sim/components.ts';
 
+/**
+ * Create an empty artifact store.
+ *
+ * @returns The store.
+ */
 export function createArtifacts(): ArtifactsData {
   return { artifacts: [] };
 }
 
-// The (un-lost) artifact a given agent bears, if any — so each maker has one signature work.
+/**
+ * The (un-lost) artifact a given agent bears, if any — so each maker has one signature work.
+ *
+ * @param data - The artifact store.
+ * @param bearer - The agent's entity id.
+ * @returns The artifact, or undefined.
+ */
 export function bearerArtifact(data: ArtifactsData, bearer: number): Artifact | undefined {
   return data.artifacts.find(a => a.bearer === bearer && !a.lost);
 }
 
+/**
+ * Add an artifact to the store.
+ *
+ * @param data - The artifact store.
+ * @param a - The artifact.
+ */
 export function enshrineArtifact(data: ArtifactsData, a: Artifact): void {
   data.artifacts.push(a);
 }
 
-// Bound the store: once over `cap`, drop the oldest LOST relics (the borne ones are kept).
+/**
+ * Bound the store: once over `cap`, drop the oldest LOST relics (the borne ones are kept).
+ *
+ * @param data - The artifact store.
+ * @param cap - The most artifacts to keep.
+ */
 export function pruneArtifacts(data: ArtifactsData, cap: number): void {
   if (data.artifacts.length <= cap) return;
   const lost = data.artifacts

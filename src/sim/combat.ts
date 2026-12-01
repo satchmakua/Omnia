@@ -13,6 +13,7 @@ import { abilityMod } from './afflictions.ts';
 
 const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 
+/** A fighter's stats as the combat path reads them: abilities, martiality, prowess and arms. */
 export interface Combatant {
   str: number;
   dex: number;
@@ -25,8 +26,14 @@ export interface Combatant {
   armour?: number;   // carried/crafted armour's power (M23 s3) — turns blows aside
 }
 
-// Probability the attacker lands a blow: an even chance, nudged by the DEX gap, martial
-// skill, battle-hardened prowess, and the edge of better arms.
+/**
+ * Probability the attacker lands a blow: an even chance, nudged by the DEX gap, martial
+ * skill, battle-hardened prowess, and the edge of better arms.
+ *
+ * @param atk - The attacker.
+ * @param def - The defender.
+ * @returns The chance, clamped.
+ */
 export function hitChance(atk: Combatant, def: Combatant): number {
   return clamp(
     0.55 + (atk.dex - def.dex) * 0.05 + (atk.martial - 0.5) * 0.2 + atk.prowess * 0.02
@@ -35,16 +42,29 @@ export function hitChance(atk: Combatant, def: Combatant): number {
   );
 }
 
-// Damage a landed blow deals (Health units): a base scaled by STR and martiality (and the
-// keenness of the attacker's weapons + a crafted blade), softened by the defender's CON and
-// their armour, pressed by ferocity.
+/**
+ * Damage a landed blow deals (Health units): a base scaled by STR and martiality (and the
+ * keenness of the attacker's weapons + a crafted blade), softened by the defender's CON and
+ * their armour, pressed by ferocity.
+ *
+ * @param atk - The attacker.
+ * @param def - The defender.
+ * @returns The damage.
+ */
 export function hitDamage(atk: Combatant, def: Combatant): number {
   const power = 1 + (atk.str - 10) * 0.06 + (atk.martial - 0.5) * 0.3 + (atk.arms ?? 0) * 0.1 + (atk.weapon ?? 0) * 0.06;
   const soak = clamp(1 - (def.con - 10) * 0.03 - (def.armour ?? 0) * 0.06, 0.35, 1.3);
   return clamp(0.18 * power * soak * atk.ferocity, 0.03, 0.7);
 }
 
-// One exchange: the damage dealt to the defender, or 0 on a miss.
+/**
+ * One exchange: the damage dealt to the defender, or 0 on a miss.
+ *
+ * @param atk - The attacker.
+ * @param def - The defender.
+ * @param rng - The seeded random source.
+ * @returns The damage.
+ */
 export function rollAttack(atk: Combatant, def: Combatant, rng: RNG): number {
   if (rng() > hitChance(atk, def)) return 0;
   return hitDamage(atk, def);
@@ -56,8 +76,14 @@ function ferocityOf(trait: string | undefined): number {
   return 1;
 }
 
-// Build a combatant from an agent's Body, culture (martiality) and personality (ferocity),
-// plus any hardened prowess from its combat record. Falls back to average stats if unbodied.
+/**
+ * Build a combatant from an agent's Body, culture (martiality) and personality (ferocity),
+ * plus any hardened prowess from its combat record. Falls back to average stats if unbodied.
+ *
+ * @param world - The world.
+ * @param e - The agent.
+ * @returns The combatant.
+ */
 export function combatantOf(world: World, e: EntityId): Combatant {
   const body = world.getComponent<Body>(e, C_BODY);
   const combat = world.getComponent<Combat>(e, C_COMBAT);
@@ -99,8 +125,14 @@ export function combatantOf(world: World, e: EntityId): Combatant {
   };
 }
 
-// A wild beast's fighting stats, scaled by its size (a bigger beast hits harder and shrugs
-// off more). Predators are quick and savage.
+/**
+ * A wild beast's fighting stats, scaled by its size (a bigger beast hits harder and shrugs
+ * off more). Predators are quick and savage.
+ *
+ * @param size - The beast's size.
+ * @param predator - Whether it is a predator.
+ * @returns The combatant.
+ */
 export function beastCombatant(size: 'small' | 'medium' | 'large', predator: boolean): Combatant {
   const s = size === 'large' ? 1.5 : size === 'medium' ? 1 : 0.5;
   return {
@@ -113,7 +145,14 @@ export function beastCombatant(size: 'small' | 'medium' | 'large', predator: boo
   };
 }
 
-// Record a fight on an agent: lazily attach a Combat component, add scars/kills.
+/**
+ * Record a fight on an agent: lazily attach a Combat component, add scars/kills.
+ *
+ * @param world - The world.
+ * @param e - The agent.
+ * @param scars - Scars to add.
+ * @param kills - Kills to add.
+ */
 export function markCombat(world: World, e: EntityId, scars: number, kills: number): void {
   let c = world.getComponent<Combat>(e, C_COMBAT);
   if (!c) { c = { scars: 0, kills: 0 }; world.addComponent<Combat>(e, C_COMBAT, c); }

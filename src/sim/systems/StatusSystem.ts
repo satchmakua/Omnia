@@ -10,6 +10,12 @@ import type { SimConfig } from '../config.ts';
 import { getOrgStore } from '../../org/orgStore.ts';
 import { computeStanding, crimeWeight } from '../society.ts';
 
+/**
+ * Recompute every agent's standing from their durable record.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runStatusSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

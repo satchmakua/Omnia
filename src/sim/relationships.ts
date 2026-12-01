@@ -12,6 +12,13 @@ const clamp = (x: number): number => Math.max(-1, Math.min(1, x));
 /**
  * Form or update an opinion of `other`: set its type, nudge its sentiment by `delta` (clamped to
  * [-1,1]), and record the `reason` (the latest significant cause wins). Creates the edge if absent.
+ *
+ * @param rel - The holder's relationships.
+ * @param other - Whom the opinion is of.
+ * @param type - The kind of tie.
+ * @param delta - How far the sentiment moves.
+ * @param reason - Why.
+ * @returns The edge.
  */
 export function opine(
   rel: Relationships, other: EntityId, type: RelationType, delta: number, reason: string,
@@ -23,9 +30,16 @@ export function opine(
   return edge;
 }
 
-// A killing makes a feud: the slain's living kin come to loathe the killer (M29 — the seed of a
-// vendetta). The reason is labelled from the GRIEVING kin's side (the victim was their child /
-// parent / partner). Shared by the CrimeSystem and the FeudSystem.
+/**
+ * A killing makes a feud: the slain's living kin come to loathe the killer (M29 — the seed of a
+ * vendetta). The reason is labelled from the GRIEVING kin's side (the victim was their child /
+ * parent / partner). Shared by the CrimeSystem and the FeudSystem.
+ *
+ * @param world - The world.
+ * @param vlin - The victim's lineage, if any.
+ * @param victimName - The victim's name.
+ * @param killer - The killer.
+ */
 export function kinGrudge(world: World, vlin: Lineage | undefined, victimName: string, killer: EntityId): void {
   if (!vlin) return;
   const kin: [EntityId, string][] = [];
@@ -45,7 +59,14 @@ export function kinGrudge(world: World, vlin: Lineage | undefined, victimName: s
   }
 }
 
-// Does `viewer` hold an active grudge against `other`? (a rival edge, or notably sour sentiment)
+/**
+ * Does `viewer` hold an active grudge against `other`? (a rival edge, or notably sour sentiment)
+ *
+ * @param world - The world.
+ * @param viewer - Who holds the opinion.
+ * @param other - Whom it is of.
+ * @returns Whether they do.
+ */
 export function isRivalOf(world: World, viewer: EntityId, other: EntityId): boolean {
   const ed = world.getComponent<Relationships>(viewer, C_RELATIONSHIPS)?.edges[other];
   return !!ed && (ed.type === 'rival' || ed.sentiment < -0.2);

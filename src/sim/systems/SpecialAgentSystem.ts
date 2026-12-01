@@ -68,6 +68,14 @@ function waterSpawn(cfg: SimConfig, map: TileMapData | undefined, rng: RNG): Pos
   return null;
 }
 
+/**
+ * Bring monsters and uncanny visitors onto the map for a while, and let them roam and menace.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param content - The loaded content.
+ */
 export function runSpecialAgentSystem(world: World, cfg: SimConfig, rng: RNG, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

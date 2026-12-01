@@ -12,9 +12,20 @@ import { ModalPanel, SECTION } from './modalPanel.ts';
 
 const ERA_NAMES = ['Tribal Age', 'Tribal Age', 'Bronze Age', 'Iron Age', 'Medieval Age', 'Industrial Age', 'Modern Age', 'Sci-Fi Age'];
 
+/** The Knowledge lens (hotkey J): the tech tree by age, who commands each art, and what has been lost. */
 export class KnowledgeDashboard extends ModalPanel {
+  /**
+   * Create the lens over the content's tech tree.
+   *
+   * @param tech - The techs.
+   */
   constructor(private readonly tech: Registry<Tech>) { super('Knowledge', '620px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

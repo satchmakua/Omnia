@@ -15,6 +15,7 @@ import type { SimConfig } from '../sim/config.ts';
 import { ageInYears, ticksPerYear } from '../sim/config.ts';
 import { wealthStats } from '../sim/wealth.ts';
 
+/** One yearly snapshot of the town's health. */
 export interface StatSample {
   year: number;
   population: number;
@@ -27,17 +28,30 @@ export interface StatSample {
   avgAge: number;
 }
 
+/** The yearly snapshots, bounded, and the tally of deaths by cause. */
 export interface WorldStatsData {
   samples: StatSample[];                  // bounded yearly time-series
   causeOfDeath: Record<string, number>;   // cumulative, fixed key-set (few causes)
   lastSampleTick: number;
 }
 
+/**
+ * Create an empty statistics store.
+ *
+ * @returns The store.
+ */
 export function createWorldStats(): WorldStatsData {
   return { samples: [], causeOfDeath: {}, lastSampleTick: -1e9 };
 }
 
-// Take one snapshot of the town's health and append it (bounded ring buffer).
+/**
+ * Take one snapshot of the town's health and append it (bounded ring buffer).
+ *
+ * @param world - The world.
+ * @param ws - The statistics store; the snapshot is appended to it.
+ * @param cfg - The simulation's settings.
+ * @param tick - The current tick.
+ */
 export function sampleStats(world: World, ws: WorldStatsData, cfg: SimConfig, tick: number): void {
   const agents = world.query(C_AGENT);
   const population = agents.length;

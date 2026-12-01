@@ -2,11 +2,18 @@
 // title and a caret that minimizes the panel to just its title bar. Keeps the
 // legend, event feed, etc. consistent and lets the player tuck them away.
 
+/** An overlay panel: its outer element and its body. */
 export interface Panel {
   panel: HTMLDivElement;
   body: HTMLDivElement;
 }
 
+/**
+ * Make an overlay panel with a header whose caret minimizes it to its title bar.
+ *
+ * @param opts - The title, its colour, the panel's style, and whether it starts collapsed.
+ * @returns The panel.
+ */
 export function makePanel(opts: {
   title: string;
   titleColor?: string;

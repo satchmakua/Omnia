@@ -14,6 +14,17 @@ import type {
   Flora as FloraDef, Fauna as FaunaDef, Resource as ResourceDef, Profession as ProfessionDef,
 } from '../content/schema.ts';
 
+/**
+ * Spawn a plant of a species at a tile.
+ *
+ * @param world - The world.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @param def - The species.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @returns The new entity.
+ */
 export function spawnFlora(
   world: World, x: number, y: number, def: FloraDef, cfg: SimConfig, rng: RNG,
 ): EntityId {
@@ -32,6 +43,17 @@ export function spawnFlora(
   return e;
 }
 
+/**
+ * Spawn an animal of a species at a tile.
+ *
+ * @param world - The world.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @param def - The species.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @returns The new entity.
+ */
 export function spawnFauna(
   world: World, x: number, y: number, def: FaunaDef, cfg: SimConfig, rng: RNG,
 ): EntityId {
@@ -52,6 +74,17 @@ export function spawnFauna(
   return e;
 }
 
+/**
+ * Spawn a resource of a type at a tile.
+ *
+ * @param world - The world.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @param def - The resource type.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @returns The new entity.
+ */
 export function spawnResource(
   world: World, x: number, y: number, def: ResourceDef, cfg: SimConfig, rng: RNG,
 ): EntityId {
@@ -68,6 +101,16 @@ export function spawnResource(
   return e;
 }
 
+/**
+ * Open a business of a profession at a tile, paying its daily wage by the tick.
+ *
+ * @param world - The world.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @param def - The profession.
+ * @param cfg - The simulation's settings.
+ * @returns The new entity.
+ */
 export function spawnBusiness(
   world: World, x: number, y: number, def: ProfessionDef, cfg: SimConfig,
 ): EntityId {

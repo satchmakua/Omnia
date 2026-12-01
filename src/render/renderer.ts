@@ -96,6 +96,7 @@ function dayNightTint(f: number): [number, number, number, number] {
   return [DAY_NIGHT_KF[0][1], DAY_NIGHT_KF[0][2], DAY_NIGHT_KF[0][3], DAY_NIGHT_KF[0][4]];
 }
 
+/** The map renderer: draws the world on a canvas, with a pan-and-zoom camera and click picking. */
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
   private cellSize: number;
@@ -138,6 +139,12 @@ export class Renderer {
   private seatCache: { id: string; x: number; y: number; color: string }[] | null = null;
   private seatCacheTick = -1;
 
+  /**
+   * Create a renderer for a canvas, fit to the world's size.
+   *
+   * @param canvas - The canvas.
+   * @param cfg - The simulation's settings, for the grid size.
+   */
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private cfg: SimConfig,
@@ -151,8 +158,12 @@ export class Renderer {
     this.bindInput();
   }
 
-  // Reconfigure for a (possibly different-sized) world and reset the camera to fit —
-  // so a new run with a chosen map size renders, clamps, and click-maps correctly.
+  /**
+   * Reconfigure for a (possibly different-sized) world and reset the camera to fit —
+   * so a new run with a chosen map size renders, clamps, and click-maps correctly.
+   *
+   * @param cfg - The new world's settings.
+   */
   configure(cfg: SimConfig): void {
     this.cfg = cfg;
     this.cellSize = Math.max(1, Math.floor(Math.min(this.canvas.width / cfg.gridWidth, this.canvas.height / cfg.gridHeight)));
@@ -169,9 +180,13 @@ export class Renderer {
     this.clampOffset();
   }
 
-  // Snapshot mobile-creature tiles at a tick boundary so the renderer can glide between the
-  // previous and current tile. A >1-tile jump (a spawn, or a resync after fast-forward) snaps
-  // rather than gliding. Called by the main loop once per tick while interpolating.
+  /**
+   * Snapshot mobile-creature tiles at a tick boundary so the renderer can glide between the
+   * previous and current tile. A >1-tile jump (a spawn, or a resync after fast-forward) snaps
+   * rather than gliding. Called by the main loop once per tick while interpolating.
+   *
+   * @param world - The world.
+   */
   syncPositions(world: World): void {
     const seen = new Set<EntityId>();
     for (const marker of [C_AGENT, C_FAUNA]) {
@@ -187,6 +202,7 @@ export class Renderer {
     }
     for (const e of this.interp.keys()) if (!seen.has(e)) this.interp.delete(e);
   }
+  /** Forget the snapshot positions, so the next frame draws without gliding. */
   clearInterp(): void { this.interp.clear(); }
 
   // Rasterise the immutable biome terrain once to an offscreen canvas (world-pixel space). Blitted each
@@ -218,6 +234,11 @@ export class Renderer {
     };
   }
 
+  /**
+   * Set what happens when an entity is clicked.
+   *
+   * @param cb - Called with the entity.
+   */
   setClickHandler(cb: (entity: EntityId) => void): void { this.onEntityClick = cb; }
 
   // ── camera ───────────────────────────────────────────────────────────────────
@@ -236,6 +257,13 @@ export class Renderer {
     this.offsetY = h <= viewH ? (viewH - h) / 2 : Math.min(0, Math.max(viewH - h, this.offsetY));
   }
 
+  /**
+   * Zoom about a point, keeping it fixed on screen.
+   *
+   * @param cx - The point's canvas x.
+   * @param cy - The point's canvas y.
+   * @param factor - How much to zoom by.
+   */
   zoomAt(cx: number, cy: number, factor: number): void {
     const next = Math.max(MIN_SCALE, Math.min(MAX_SCALE, this.scale * factor));
     if (next === this.scale) return;
@@ -246,14 +274,24 @@ export class Renderer {
     this.clampOffset();
   }
 
-  /** Pan by a fraction of the viewport (used by arrow keys). */
+  /**
+   * Pan by a fraction of the viewport (used by arrow keys).
+   *
+   * @param fx - The share of the width to pan.
+   * @param fy - The share of the height to pan.
+   */
   panBy(fx: number, fy: number): void {
     this.offsetX -= fx * this.canvas.width;
     this.offsetY -= fy * this.canvas.height;
     this.clampOffset();
   }
 
-  /** Centre the view on a grid tile (used by the directory "jump to" action). */
+  /**
+   * Centre the view on a grid tile (used by the directory "jump to" action).
+   *
+   * @param gx - The tile's column.
+   * @param gy - The tile's row.
+   */
   centerOn(gx: number, gy: number): void {
     if (this.scale < 2.5) this.scale = 2.5;        // zoom in a little so it's worth jumping
     const px = (gx + 0.5) * this.cellSize, py = (gy + 0.5) * this.cellSize;
@@ -295,6 +333,14 @@ export class Renderer {
   }
 
   // ── render ───────────────────────────────────────────────────────────────────
+  /**
+   * Draw one frame: terrain, entities (glided at `alpha`), effects and the HUD.
+   *
+   * @param world - The world.
+   * @param clockEntity - The clock's entity.
+   * @param elapsedMs - Real time elapsed, for fading effects and the watch.
+   * @param alpha - How far between the last tick and this one to draw moving creatures, 0 to 1.
+   */
   render(world: World, clockEntity: EntityId, elapsedMs = 0, alpha = 1): void {
     const { ctx, cellSize, cfg } = this;
     const smooth = alpha < 1 && this.interp.size > 0;
@@ -1079,7 +1125,12 @@ export class Renderer {
     ctx.fillText(zoom, this.canvas.width - zw, this.canvas.height - 10);
   }
 
-  // Picks the most interesting entity on the clicked tile: folk > fauna > business > home > resource > flora.
+  /**
+   * Picks the most interesting entity on the clicked tile: folk > fauna > business > home > resource > flora.
+   *
+   * @param world - The world.
+   * @returns The entity, or null if there was no click or nothing is there.
+   */
   consumeClick(world: World): EntityId | null {
     if (!this._pendingClick) return null;
     const { gx, gy } = this._pendingClick;

@@ -13,6 +13,7 @@ import type { RNG } from './rng.ts';
 import type { Enterable, Occupancy } from './systems/movementUtil.ts';
 import { stepToward } from './systems/movementUtil.ts';
 
+/** One step of a path: a tile. */
 export interface PathStep { x: number; y: number; }
 
 const DIRS = [
@@ -59,9 +60,21 @@ function heapPop(heap: HNode[]): HNode {
   return top;
 }
 
-// The shortest path from (sx,sy) to (gx,gy) over enterable terrain, as the list of
-// steps **after** the start up to and including the goal. Returns `[]` when already at
-// the goal, or `null` if the goal is unreachable within `maxExpansions` (or unenterable).
+/**
+ * The shortest path from (sx,sy) to (gx,gy) over enterable terrain, as the list of
+ * steps **after** the start up to and including the goal. Returns `[]` when already at
+ * the goal, or `null` if the goal is unreachable within `maxExpansions` (or unenterable).
+ *
+ * @param sx - The start's column.
+ * @param sy - The start's row.
+ * @param gx - The goal's column.
+ * @param gy - The goal's row.
+ * @param width - The map's width.
+ * @param height - The map's height.
+ * @param enterable - Whether a tile may be entered.
+ * @param maxExpansions - The most tiles to expand before giving up.
+ * @returns The steps, or null.
+ */
 export function findPath(
   sx: number, sy: number, gx: number, gy: number,
   width: number, height: number, enterable: Enterable, maxExpansions: number,
@@ -115,10 +128,22 @@ function reconstruct(came: Map<number, number>, goalI: number, width: number): P
   return path;
 }
 
-// Take one step toward (tx,ty) along an A* route around terrain. If the next planned
-// tile is momentarily occupied by another mover — or no route exists at all — fall
-// back to the greedy `stepToward` for local avoidance / wandering, so dynamic
-// collision behaviour (and its RNG use) is unchanged from before.
+/**
+ * Take one step toward (tx,ty) along an A* route around terrain. If the next planned
+ * tile is momentarily occupied by another mover — or no route exists at all — fall
+ * back to the greedy `stepToward` for local avoidance / wandering, so dynamic
+ * collision behaviour (and its RNG use) is unchanged from before.
+ *
+ * @param pos - The mover's position; updated in place.
+ * @param tx - The target's column.
+ * @param ty - The target's row.
+ * @param rng - The seeded random source, for the greedy fallback.
+ * @param enterable - Whether a tile may be entered.
+ * @param occ - The occupancy map; undefined ignores other movers.
+ * @param width - The map's width.
+ * @param height - The map's height.
+ * @param maxExpansions - The most tiles the search may expand.
+ */
 export function pathToward(
   pos: Position, tx: number, ty: number, rng: RNG, enterable: Enterable,
   occ: Occupancy | undefined, width: number, height: number,

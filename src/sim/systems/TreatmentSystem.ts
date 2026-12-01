@@ -16,6 +16,13 @@ import { isTreatableKind, cureAffliction, recoversUnderCare, labelOf } from '../
 import { getOrgStore } from '../../org/orgStore.ts';
 import { emitEvent } from '../../history/eventlog.ts';
 
+/**
+ * Let healers treat the afflictions of folk who linger at the infirmary.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runTreatmentSystem(world: World, cfg: SimConfig, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

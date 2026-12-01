@@ -16,6 +16,7 @@ import { getOrgStore } from '../org/orgStore.ts';
 
 const ERA_NAMES = ['Tribal Age', 'Tribal Age', 'Bronze Age', 'Iron Age', 'Medieval Age', 'Industrial Age', 'Modern Age', 'Sci-Fi Age'];
 
+/** One section of the world's saga: a heading and its prose. */
 export interface SagaSection { heading: string; text: string; }
 
 function get<T>(world: World, comp: string): T | undefined {
@@ -25,7 +26,13 @@ function get<T>(world: World, comp: string): T | undefined {
 const list = (xs: string[]): string =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 
-// Compose the saga from the current durable state. Sections with nothing to say are omitted.
+/**
+ * Compose the saga from the current durable state. Sections with nothing to say are omitted.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings, for the calendar.
+ * @returns The sections.
+ */
 export function worldHistory(world: World, cfg: SimConfig): SagaSection[] {
   const tpy = ticksPerYear(cfg);
   const yr = (tick: number): number => Math.floor(tick / tpy);

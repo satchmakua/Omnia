@@ -12,9 +12,12 @@ import { C_AGENT, C_STORYTELLER } from '../sim/components.ts';
 import type { Agent } from '../sim/components.ts';
 import type { SimConfig } from '../sim/config.ts';
 
-// Selectable temperaments (M32 s2), à la RimWorld's storytellers — a knob on how hard the world
-// pushes. `measured` is the default keel (byte-identical to s1).
+/**
+ * Selectable temperaments (M32 s2), à la RimWorld's storytellers — a knob on how hard the world
+ * pushes. `measured` is the default keel (byte-identical to s1).
+ */
 export type Temperament = 'measured' | 'calm' | 'harsh' | 'capricious';
+/** The event director's running state: the last drama, the last population, the calm, and its temperament. */
 export interface Storyteller {
   lastDramaTick: number;   // when the last calamity/uncanny event fired (drives the "drama drought")
   lastPop: number;         // last day's population (for the trend signal)
@@ -33,6 +36,12 @@ const TEMPERAMENTS: Record<Temperament, Temper> = {
   capricious: { intensity: 2.2, maxBoost: 4,   bias: 0,     recoveryDays: 10, jitter: 0.35 },  // Capricious — a strong hand that swings
 };
 export const TEMPERAMENT_IDS: Temperament[] = ['measured', 'calm', 'harsh', 'capricious'];
+/**
+ * Read a temperament from a string, falling back to `measured` for an unknown one.
+ *
+ * @param s - The name.
+ * @returns The temperament.
+ */
 export function asTemperament(s: string): Temperament {
   return (TEMPERAMENT_IDS as string[]).includes(s) ? (s as Temperament) : 'measured';
 }
@@ -45,17 +54,39 @@ function jitterAt(tick: number): number {
   return (h >>> 0) / 4294967296;
 }
 
+/**
+ * Create the director's state.
+ *
+ * @param pop - The starting population.
+ * @param temperament - How hard it pushes.
+ * @returns The state.
+ */
 export function createStoryteller(pop = 0, temperament: Temperament = 'measured'): Storyteller {
   return { lastDramaTick: 0, lastPop: pop, calm: 0.5, temperament };
 }
+/**
+ * The world's storyteller state, if it has one.
+ *
+ * @param world - The world.
+ * @returns The state, or undefined.
+ */
 export function getStoryteller(world: World): Storyteller | undefined {
   const e = world.query(C_STORYTELLER)[0];
   return e !== undefined ? world.getComponent<Storyteller>(e, C_STORYTELLER) : undefined;
 }
 
-// Fold the day's world-health into the calm signal, and update the running state (lastPop, calm).
-// Calm rises with the folk's **mood**, a **growing** population, and a **drought of drama**; it falls
-// when the town is unhappy, shrinking, or freshly battered.
+/**
+ * Fold the day's world-health into the calm signal, and update the running state (lastPop, calm).
+ * Calm rises with the folk's **mood**, a **growing** population, and a **drought of drama**; it falls
+ * when the town is unhappy, shrinking, or freshly battered.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param st - The director's state; updated in place.
+ * @param tick - The current tick.
+ * @param pop - Today's population.
+ * @returns The new calm, 0 to 1.
+ */
 export function updateDirector(world: World, cfg: SimConfig, st: Storyteller, tick: number, pop: number): number {
   let moodSum = 0, moodN = 0;
   for (const e of world.query(C_AGENT)) {
@@ -79,9 +110,16 @@ export function updateDirector(world: World, cfg: SimConfig, st: Storyteller, ti
   return calm;
 }
 
-// The factor to scale an event's daily chance by, given the world's calm. A placid world (calm high)
-// invites disaster & the uncanny and stays fortune's hand; a reeling world (calm low) earns fortune
-// and is spared calamity. Seasonal events are the steady turning of the year — unmodulated.
+/**
+ * The factor to scale an event's daily chance by, given the world's calm. A placid world (calm high)
+ * invites disaster & the uncanny and stays fortune's hand; a reeling world (calm low) earns fortune
+ * and is spared calamity. Seasonal events are the steady turning of the year — unmodulated.
+ *
+ * @param category - The event's category.
+ * @param calm - The world's calm, 0 to 1.
+ * @param st - The director's state, for its temperament.
+ * @returns The factor on the event's daily chance.
+ */
 export function eventChanceMultiplier(category: string, calm: number, st: Storyteller): number {
   const t = TEMPERAMENTS[st.temperament] ?? TEMPERAMENTS.measured;
   const lift = (signal: number): number => Math.max(0.2, Math.min(t.maxBoost, 1 + t.intensity * signal));

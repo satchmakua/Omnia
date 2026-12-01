@@ -21,6 +21,7 @@ import { chronicleAdd } from '../history/chronicle.ts';
 import type { ChronicleData } from '../history/chronicle.ts';
 import { fireWorldEvent } from '../event/effects.ts';
 
+/** What a god-mode power acts on: the world, settings, random source, content, tick, the power, its target and magnitude. */
 export interface PowerEffectContext {
   world: World;
   cfg: SimConfig;
@@ -32,6 +33,7 @@ export interface PowerEffectContext {
   amount: number;        // resolved magnitude (the Intervention's, or the power's default)
 }
 
+/** The code behind one god-mode power's effect tag. */
 export type PowerEffectFn = (ctx: PowerEffectContext) => void;
 
 const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
@@ -50,7 +52,7 @@ function posOf(world: World, id: EntityId | null): Position | undefined {
 const livingTarget = (world: World, id: EntityId | null): boolean => id !== null && world.hasComponent(id, C_AGENT);
 
 export const POWER_EFFECTS: Record<string, PowerEffectFn> = {
-  // A bolt from on high — strike a soul down. The heaviest act, so it earns a Chronicle legend.
+  /** A bolt from on high — strike a soul down. The heaviest act, so it earns a Chronicle legend. */
   smite: ({ world, cfg, target, tick }) => {
     if (!livingTarget(world, target)) return;
     const pos = posOf(world, target);
@@ -60,7 +62,7 @@ export const POWER_EFFECTS: Record<string, PowerEffectFn> = {
     if (ch) chronicleAdd(ch, { tick, importance: 0.82, kind: 'paranormal', text: `${tomb.name} was struck down by the gods.` }, cfg.chronicleImportanceThreshold);
   },
 
-  // Divine favour — restore body & spirit (needs, health, a mood lift).
+  /** Divine favour — restore body & spirit (needs, health, a mood lift). */
   bless: ({ world, target }) => {
     if (!livingTarget(world, target)) return;
     const needs = world.getComponent<Needs>(target!, C_NEEDS); if (needs) { needs.hunger = 1; needs.energy = 1; needs.social = 1; }
@@ -69,7 +71,7 @@ export const POWER_EFFECTS: Record<string, PowerEffectFn> = {
     emitEvent(world, 'paranormal', `${nameOf(world, target)} was touched by divine favour — restored in body and spirit.`, posOf(world, target));
   },
 
-  // Divine wrath, short of death — sap the body & mood.
+  /** Divine wrath, short of death — sap the body & mood. */
   curse: ({ world, target }) => {
     if (!livingTarget(world, target)) return;
     const h = world.getComponent<Health>(target!, C_HEALTH); if (h) h.value = Math.max(0.1, h.value - 0.5);
@@ -77,7 +79,7 @@ export const POWER_EFFECTS: Record<string, PowerEffectFn> = {
     emitEvent(world, 'paranormal', `${nameOf(world, target)} was cursed by the gods — laid low in body and spirit.`, posOf(world, target));
   },
 
-  // A gift of gold from the heavens.
+  /** A gift of gold from the heavens. */
   bestow: ({ world, target, amount }) => {
     if (!livingTarget(world, target)) return;
     const w = world.getComponent<Wallet>(target!, C_WALLET); const gold = amount || 50;
@@ -85,9 +87,11 @@ export const POWER_EFFECTS: Record<string, PowerEffectFn> = {
     emitEvent(world, 'paranormal', `the gods bestowed ${gold}g upon ${nameOf(world, target)}.`, posOf(world, target));
   },
 
-  // Stir the heavens — fire a named world event through the M19 pipeline (a festival, a bounty, a
-  // plague). The power names which event in its `event` field (loader-checked it exists). Town-wide,
-  // so it ignores the target. Reuses the event's own effect/message/Chronicle handling.
+  /**
+   * Stir the heavens — fire a named world event through the M19 pipeline (a festival, a bounty, a
+   * plague). The power names which event in its `event` field (loader-checked it exists). Town-wide,
+   * so it ignores the target. Reuses the event's own effect/message/Chronicle handling.
+   */
   summon: ({ world, cfg, rng, content, power, tick }) => {
     if (!power.event) return;
     const ev = content.events.get(power.event);
@@ -95,6 +99,12 @@ export const POWER_EFFECTS: Record<string, PowerEffectFn> = {
   },
 };
 
+/**
+ * Whether a power's effect tag has code behind it (content naming an unknown tag fails to load).
+ *
+ * @param tag - The tag.
+ * @returns Whether it is known.
+ */
 export function isKnownPowerEffect(tag: string): boolean {
   return Object.prototype.hasOwnProperty.call(POWER_EFFECTS, tag);
 }

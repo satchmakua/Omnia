@@ -27,6 +27,17 @@ const LIVING_COMPONENTS = [
   C_MEMORY, C_INVENTORY, C_CRAFTING, C_QUEST, C_EQUIPMENT,
 ];
 
+/**
+ * Build the compact record a dead agent leaves behind.
+ *
+ * @param world - The world.
+ * @param e - The agent.
+ * @param diedTick - When they died.
+ * @param cause - What carried them off.
+ * @param ticksPerYearVal - The calendar's ticks per year, for their age.
+ * @param slayer - Who killed them, if anyone.
+ * @returns The tombstone.
+ */
 export function tombstoneFor(
   world: World, e: EntityId, diedTick: number, cause: string, ticksPerYearVal: number, slayer?: string,
 ): Tombstone {
@@ -71,8 +82,18 @@ const CHILD_GRIEF_DOUBT = 3;  // outliving your own child — the heaviest grief
 // clamped — grief alone never makes a monster, but a life of graves leaves its mark.
 const GRIEF_EMBITTER = 0.02;
 
-// Kill an agent: free a widowed partner, strip living components, attach the
-// tombstone. The entity stays in the world as a record.
+/**
+ * Kill an agent: free a widowed partner, strip living components, attach the
+ * tombstone. The entity stays in the world as a record.
+ *
+ * @param world - The world.
+ * @param e - The agent.
+ * @param diedTick - When they died.
+ * @param cause - What carried them off.
+ * @param ticksPerYearVal - The calendar's ticks per year, for their age.
+ * @param slayer - Who killed them, if anyone.
+ * @returns The tombstone.
+ */
 export function killAgent(
   world: World, e: EntityId, diedTick: number, cause: string, ticksPerYearVal: number, slayer?: string,
 ): Tombstone {

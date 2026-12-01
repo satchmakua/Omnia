@@ -62,8 +62,19 @@ function orgStore(world: World): OrgStoreData | undefined {
   return ents.length ? world.getComponent<OrgStoreData>(ents[0], C_ORGSTORE) : undefined;
 }
 
+/**
+ * Create an empty achievements store.
+ *
+ * @returns The store.
+ */
 export function createAchievements(): AchievementsData { return { unlocked: [] }; }
 
+/**
+ * Unlock, once and for good, each achievement whose condition now holds.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runAchievementSystem(world: World, cfg: SimConfig): void {
   const ents = world.query(C_ACHIEVEMENTS);
   if (!ents.length) return;

@@ -1,6 +1,8 @@
-// A small playback bar: a play/pause button and a speed slider (ticks per second).
-// Purely presentational — it changes how often the loop advances the sim in real
-// time, never the simulation logic. 0 ticks/s = paused.
+/**
+ * A small playback bar: a play/pause button and a speed slider (ticks per second).
+ * Purely presentational — it changes how often the loop advances the sim in real
+ * time, never the simulation logic. 0 ticks/s = paused.
+ */
 export class SpeedControl {
   private readonly bar: HTMLDivElement;
   private readonly button: HTMLButtonElement;
@@ -9,6 +11,12 @@ export class SpeedControl {
   private speed: number;
   private lastNonZero: number;
 
+  /**
+   * Build the bar.
+   *
+   * @param initial - The starting speed, in ticks per second.
+   * @param onChange - Called with each new speed.
+   */
   constructor(initial: number, private readonly onChange: (speed: number) => void) {
     this.speed = initial;
     this.lastNonZero = initial > 0 ? initial : 6;
@@ -53,9 +61,18 @@ export class SpeedControl {
     this.refresh();
   }
 
-  /** Current playback speed in ticks per second (0 = paused). */
+  /**
+   * Current playback speed in ticks per second (0 = paused).
+   *
+   * @returns The speed.
+   */
   get value(): number { return this.speed; }
 
+  /**
+   * Set the speed and tell the listener.
+   *
+   * @param v - The speed, in ticks per second; negative counts as 0.
+   */
   setSpeed(v: number): void {
     this.speed = Math.max(0, v);
     if (this.speed > 0) this.lastNonZero = this.speed;
@@ -63,6 +80,7 @@ export class SpeedControl {
     this.onChange(this.speed);
   }
 
+  /** Pause, or resume at the last speed that wasn't 0. */
   togglePause(): void {
     this.setSpeed(this.speed > 0 ? 0 : this.lastNonZero);
   }

@@ -52,6 +52,13 @@ function related(a: Lineage, b: Lineage, aId: EntityId, bId: EntityId): boolean 
   return a.parents.some(p => b.parents.includes(p));
 }
 
+/**
+ * Decay and restore the social need, warm friendships, and match unattached adults.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runSocialSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const decay = cfg.socialDecayPerDay / cfg.ticksPerDay;
   const marryChance = cfg.marryChancePerDay / cfg.ticksPerDay;

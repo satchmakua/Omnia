@@ -24,10 +24,17 @@ import type { LanguageStoreData } from '../lang/languageStore.ts';
 
 // ── Generic helpers ─────────────────────────────────────────────────────────────
 
+/** A least-squares line: its slope, intercept, r² and how many points it was fit to. */
 export interface LinFit { slope: number; intercept: number; r2: number; n: number; }
 
-// Ordinary least-squares line through (xs, ys), with the coefficient of
-// determination r² (1 = perfectly linear). Used to fit log-log relationships.
+/**
+ * Ordinary least-squares line through (xs, ys), with the coefficient of
+ * determination r² (1 = perfectly linear). Used to fit log-log relationships.
+ *
+ * @param xs - The x values.
+ * @param ys - The y values.
+ * @returns The fit; all zero for fewer than two points.
+ */
 export function linregress(xs: number[], ys: number[]): LinFit {
   const n = Math.min(xs.length, ys.length);
   if (n < 2) return { slope: 0, intercept: 0, r2: 0, n };
@@ -46,6 +53,7 @@ export function linregress(xs: number[], ys: number[]): LinFit {
 
 // ── 1. Wealth: power-law tail (Hill estimator) ───────────────────────────────────
 
+/** A power-law tail fit: the tail index, the threshold, the tail's size and its straightness. */
 export interface TailFit {
   alpha: number;   // estimated tail index: P(X > x) ∝ x^-alpha (0 ⇒ undefined / too few)
   xmin: number;    // threshold the tail was fit above
@@ -53,9 +61,15 @@ export interface TailFit {
   r2: number;      // straightness of the log-log rank-size line over the tail (0..1)
 }
 
-// Hill estimator of the power-law tail index over the largest `tailFraction` of the
-// positive values, plus the r² of the tail's log-log rank-size line as a crude
-// "how power-law is it" score. A heavier (more unequal) tail gives a smaller alpha.
+/**
+ * Hill estimator of the power-law tail index over the largest `tailFraction` of the
+ * positive values, plus the r² of the tail's log-log rank-size line as a crude
+ * "how power-law is it" score. A heavier (more unequal) tail gives a smaller alpha.
+ *
+ * @param values - The values; non-positive ones are ignored.
+ * @param tailFraction - The share of the largest values the tail covers.
+ * @returns The fit; all zero with too few values.
+ */
 export function powerLawTail(values: number[], tailFraction = 0.2): TailFit {
   const v = values.filter(x => x > 0).sort((a, b) => b - a); // descending
   const n = v.length;
@@ -72,6 +86,7 @@ export function powerLawTail(values: number[], tailFraction = 0.2): TailFit {
 
 // ── 2. Social network: clustering, path length, small-worldness ──────────────────
 
+/** The friendship graph's shape: size, degree, clustering, path length and components. */
 export interface SocialMetrics {
   nodes: number;
   edges: number;
@@ -141,6 +156,12 @@ function avgShortestPath(adj: Adjacency, comp: number[]): number {
   return pairs ? total / pairs : 0;
 }
 
+/**
+ * Measure the friendship graph of the living.
+ *
+ * @param world - The world.
+ * @returns Its shape.
+ */
 export function socialMetrics(world: World): SocialMetrics {
   const adj = buildSocialGraph(world);
   const nodes = adj.size;
@@ -186,7 +207,9 @@ export function socialMetrics(world: World): SocialMetrics {
 
 // ── 3. Demographics: the age distribution ────────────────────────────────────────
 
+/** One bucket of the age distribution: its years and how many fall in it. */
 export interface AgeBucket { from: number; to: number; count: number; }
+/** The living's ages: count, median, mean, the share of children, and the buckets. */
 export interface AgeDistribution {
   count: number;
   median: number;
@@ -195,6 +218,14 @@ export interface AgeDistribution {
   buckets: AgeBucket[];       // by `bucketYears` (default decades)
 }
 
+/**
+ * Measure the living's ages.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings, for the calendar and adult age.
+ * @param bucketYears - How many years each bucket covers.
+ * @returns The distribution.
+ */
 export function ageDistribution(world: World, cfg: SimConfig, bucketYears = 10): AgeDistribution {
   const ages: number[] = [];
   for (const e of world.query(C_AGENT)) {
@@ -218,10 +249,16 @@ export function ageDistribution(world: World, cfg: SimConfig, bucketYears = 10):
 
 // ── 4. Names: Zipf's law over given names & surnames ─────────────────────────────
 
+/** How often each given name and each surname occurs. */
 export interface NameFrequencies { given: Map<string, number>; surname: Map<string, number>; }
 
-// Frequency of every given name and surname across the living and the buried — so a
-// whole run's naming is measured, not just the current snapshot.
+/**
+ * Frequency of every given name and surname across the living and the buried — so a
+ * whole run's naming is measured, not just the current snapshot.
+ *
+ * @param world - The world.
+ * @returns The frequencies.
+ */
 export function nameFrequencies(world: World): NameFrequencies {
   const given = new Map<string, number>();
   const surname = new Map<string, number>();
@@ -240,6 +277,7 @@ export function nameFrequencies(world: World): NameFrequencies {
   return { given, surname };
 }
 
+/** A Zipf fit: the exponent, its straightness, the vocabulary and token counts, and the top share. */
 export interface ZipfFit {
   exponent: number;  // s in freq ∝ rank^-s (≈ 1 for natural language)
   r2: number;        // straightness of the log-log rank-frequency line
@@ -248,7 +286,12 @@ export interface ZipfFit {
   topShare: number;  // share of tokens held by the single most common — a concentration cue
 }
 
-// Fit Zipf's law to a multiset's frequency counts: regress ln(freq) on ln(rank).
+/**
+ * Fit Zipf's law to a multiset's frequency counts: regress ln(freq) on ln(rank).
+ *
+ * @param counts - Each token's frequency.
+ * @returns The fit; zero exponent and r² with fewer than three tokens.
+ */
 export function zipfFit(counts: number[]): ZipfFit {
   const sorted = counts.filter(c => c > 0).sort((a, b) => b - a);
   const vocab = sorted.length;
@@ -262,6 +305,7 @@ export function zipfFit(counts: number[]): ZipfFit {
 
 // ── 5. Language-family shape ──────────────────────────────────────────────────────
 
+/** The language family tree's shape: tongues living and lost, roots, depth and branching. */
 export interface FamilyShape {
   total: number;      // tongues in the store (living + lost)
   living: number;
@@ -271,6 +315,12 @@ export interface FamilyShape {
   maxBreadth: number; // most direct daughters of any one tongue
 }
 
+/**
+ * Measure the language family tree.
+ *
+ * @param store - The language store.
+ * @returns Its shape.
+ */
 export function languageFamilyShape(store: LanguageStoreData): FamilyShape {
   const byId = store.byId;
   const ids = Object.keys(byId);
@@ -296,14 +346,20 @@ export function languageFamilyShape(store: LanguageStoreData): FamilyShape {
 
 // ── 6. Life-orientation: the spread of causal vows (M10 slice 3) ──────────────────
 
+/** How the living's vows are spread: how many hold one, how many hold each, and the mean drive. */
 export interface VowSpread {
   withVow: number;                  // adults who have settled on a guiding vow
   counts: Record<string, number>;   // vow text → how many hold it
   meanDrive: number;                // mean `purpose` over those with a vow (+ hopeful, − weary)
 }
 
-// Tally the deterministic `vow`/`purpose` distilled into each agent's memory. A pure
-// read — vows are written by reflection, here we just count them across the living.
+/**
+ * Tally the deterministic `vow`/`purpose` distilled into each agent's memory. A pure
+ * read — vows are written by reflection, here we just count them across the living.
+ *
+ * @param world - The world.
+ * @returns The spread.
+ */
 export function vowSpread(world: World): VowSpread {
   const counts: Record<string, number> = {};
   let withVow = 0, driveSum = 0;
@@ -319,14 +375,20 @@ export function vowSpread(world: World): VowSpread {
 
 // ── 7. Dynasties: concentration of living folk into paternal name-lines ───────────
 
+/** How concentrated the living are in family lines: how many lines, the largest's share, and the Gini. */
 export interface DynastyConcentration {
   lines: number;         // distinct surnames among the living (paternal lines)
   largestShare: number;  // share of the living in the single biggest line (0..1)
   gini: number;          // inequality of line sizes (0 = all equal, 1 = one line dominates)
 }
 
-// Surnames pass down the paternal line (founders coin them), so a surname ≈ a dynasty.
-// Measures whether a few family lines have come to dominate the living population.
+/**
+ * Surnames pass down the paternal line (founders coin them), so a surname ≈ a dynasty.
+ * Measures whether a few family lines have come to dominate the living population.
+ *
+ * @param world - The world.
+ * @returns The concentration.
+ */
 export function dynastyConcentration(world: World): DynastyConcentration {
   const sizes = new Map<string, number>();
   let total = 0;
@@ -344,6 +406,7 @@ export function dynastyConcentration(world: World): DynastyConcentration {
 
 // ── 8. Mating: do partners share a culture more than chance would give? ───────────
 
+/** How far couples pair within their culture, against random pairing. */
 export interface MatingAssortativity {
   pairs: number;             // living couples counted
   sameCultureFraction: number;
@@ -351,9 +414,14 @@ export interface MatingAssortativity {
   index: number;             // (obs − exp)/(1 − exp): 1 = fully within-culture, 0 = random, <0 = mixing
 }
 
-// Compares the observed within-culture pairing rate against what random matching of the
-// same partnered population would produce (a normalized homophily index). Surfaces the
-// melting-pot ↔ segregation tension the culture axes (slice 2) create.
+/**
+ * Compares the observed within-culture pairing rate against what random matching of the
+ * same partnered population would produce (a normalized homophily index). Surfaces the
+ * melting-pot ↔ segregation tension the culture axes (slice 2) create.
+ *
+ * @param world - The world.
+ * @returns The assortativity.
+ */
 export function matingAssortativity(world: World): MatingAssortativity {
   const ids = world.query(C_AGENT, C_LINEAGE);
   const idSet = new Set(ids);
@@ -389,6 +457,7 @@ export function matingAssortativity(world: World): MatingAssortativity {
 
 // ── 9. Economy: how specialized is the town's work? ──────────────────────────────
 
+/** How varied the town's work is: workers, trades, entropy, evenness and the top share. */
 export interface OccupationDiversity {
   workers: number;
   professions: number;  // distinct trades held
@@ -397,8 +466,13 @@ export interface OccupationDiversity {
   topShare: number;     // share of workers in the single most common trade
 }
 
-// Shannon entropy over professions among the employed: a higher, more even spread means
-// a richer division of labour; a low score means nearly everyone does the same work.
+/**
+ * Shannon entropy over professions among the employed: a higher, more even spread means
+ * a richer division of labour; a low score means nearly everyone does the same work.
+ *
+ * @param world - The world.
+ * @returns The diversity.
+ */
 export function occupationDiversity(world: World): OccupationDiversity {
   const counts = new Map<string, number>();
   let workers = 0;
@@ -423,6 +497,7 @@ export function occupationDiversity(world: World): OccupationDiversity {
 
 // ── 10. Language: bilingualism & the lingua franca ───────────────────────────────
 
+/** How polyglot the town is, and which tongue is the lingua franca. */
 export interface LinguisticDiversity {
   speakers: number;          // living agents who have a fluency map
   tongues: number;           // distinct tongues commanded (≥ FLUENT) by at least one of them
@@ -435,10 +510,15 @@ export interface LinguisticDiversity {
 // Conversational fluency: the bar at which someone is counted a speaker of a tongue.
 const FLUENT = 0.5;
 
-// How polyglot is the town, and is a common tongue emerging? Measures the slice-4
-// fluency mechanic at the population level: bilingualism rises and a "lingua franca"
-// surfaces as minority-tongue speakers assimilate to the majority through contact.
-// A pure read of `Agent.fluency` (no RNG, no mutation).
+/**
+ * How polyglot is the town, and is a common tongue emerging? Measures the slice-4
+ * fluency mechanic at the population level: bilingualism rises and a "lingua franca"
+ * surfaces as minority-tongue speakers assimilate to the majority through contact.
+ * A pure read of `Agent.fluency` (no RNG, no mutation).
+ *
+ * @param world - The world.
+ * @returns The diversity.
+ */
 export function linguisticDiversity(world: World): LinguisticDiversity {
   const maps: Record<string, number>[] = [];
   for (const e of world.query(C_AGENT)) {
@@ -475,9 +555,15 @@ export function linguisticDiversity(world: World): LinguisticDiversity {
 
 // ── 11. Honest wealth inequality: among working-age adults ────────────────────────
 
-// Gini over WORKING-AGE ADULTS' gold (the real economy). Children are exempt from the
-// cost of living (D38) and so sit at 0 gold; counting them inflates the all-folk Gini and
-// makes the town look more unequal than it is. A pure read; gini() handles non-negatives.
+/**
+ * Gini over WORKING-AGE ADULTS' gold (the real economy). Children are exempt from the
+ * cost of living (D38) and so sit at 0 gold; counting them inflates the all-folk Gini and
+ * makes the town look more unequal than it is. A pure read; gini() handles non-negatives.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings, for adult age.
+ * @returns The Gini, 0 to 1.
+ */
 export function adultWealthGini(world: World, cfg: SimConfig): number {
   const gold: number[] = [];
   for (const e of world.query(C_AGENT, C_WALLET)) {
@@ -490,8 +576,13 @@ export function adultWealthGini(world: World, cfg: SimConfig): number {
 
 // ── 12. Well-being: the town's mean mood (M11 slice 2) ───────────────────────────
 
-// Average contentment across the living — a glanceable "how happy is the town" reading.
-// Rises as folk settle into homes and families; falls with debt, homelessness, illness.
+/**
+ * Average contentment across the living — a glanceable "how happy is the town" reading.
+ * Rises as folk settle into homes and families; falls with debt, homelessness, illness.
+ *
+ * @param world - The world.
+ * @returns The mean mood, 0 to 1.
+ */
 export function townMood(world: World): number {
   let sum = 0, n = 0;
   for (const e of world.query(C_AGENT)) {
@@ -503,6 +594,7 @@ export function townMood(world: World): number {
 
 // ── 13. The town's moral makeup (M13 alignment) ──────────────────────────────────
 
+/** The living's alignment: the grid's distribution, the means, and how the outlaws compare. */
 export interface AlignmentCensus {
   total: number;
   byCell: Record<string, number>;   // grid-cell name → count (the 3×3 alignment distribution)
@@ -515,9 +607,14 @@ export interface AlignmentCensus {
   outlawMeanLaw: number;    // crime↔alignment link, made measurable
 }
 
-// Census the alignment of the living: the 3×3 grid distribution, the means on each axis,
-// and how the outlaws (crime rap-sheet holders) compare — so the moral makeup of the town,
-// and the fact that crime tracks alignment, are both legible (D35). Pure read, no RNG.
+/**
+ * Census the alignment of the living: the 3×3 grid distribution, the means on each axis,
+ * and how the outlaws (crime rap-sheet holders) compare — so the moral makeup of the town,
+ * and the fact that crime tracks alignment, are both legible (D35). Pure read, no RNG.
+ *
+ * @param world - The world.
+ * @returns The census.
+ */
 export function alignmentCensus(world: World): AlignmentCensus {
   const byCell: Record<string, number> = {};
   let total = 0, gSum = 0, lSum = 0, good = 0, evil = 0, lawful = 0, chaotic = 0;
@@ -547,6 +644,7 @@ export function alignmentCensus(world: World): AlignmentCensus {
 
 // ── The bundle ───────────────────────────────────────────────────────────────────
 
+/** Every measured emergent structure of a world, from wealth to alignment. */
 export interface WorldMetrics {
   wealthGini: number;
   wealthGiniAdults: number;
@@ -564,7 +662,13 @@ export interface WorldMetrics {
   mood: number;
 }
 
-// One pass measuring every emergent structure from the current world state.
+/**
+ * One pass measuring every emergent structure from the current world state.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @returns The metrics.
+ */
 export function measureWorld(world: World, cfg: SimConfig): WorldMetrics {
   // Wealth = gold held (the convention used by the HUD, strata, and soak line), so
   // the Gini here agrees with the rest of the codebase.

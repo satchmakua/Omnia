@@ -9,6 +9,7 @@ import type { RNG } from '../sim/rng.ts';
 import { isPassable, isWater, tileIdx } from './tilemap.ts';
 import type { TileMapData } from './tilemap.ts';
 
+/** An island: its land tiles, the map's width, its centroid and its size. */
 export interface IslandRegion {
   tiles: Set<number>;   // tile indices (y*width + x) of the island's land
   w: number;            // map width, so membership is index-checkable without the map
@@ -18,8 +19,13 @@ export interface IslandRegion {
 
 const MIN_ISLAND = 6;   // ignore tiny specks of land; an island worth the name is at least this big
 
-// Flood-fill the passable tiles into 4-connected components (4-dir = how folk walk). The largest is
-// the mainland; the largest *other* component is "the island". Returns both (island null if none).
+/**
+ * Flood-fill the passable tiles into 4-connected components (4-dir = how folk walk). The largest is
+ * the mainland; the largest *other* component is "the island". Returns both (island null if none).
+ *
+ * @param map - The tile map.
+ * @returns The mainland's tiles, and the island (or null).
+ */
 export function detectIslands(map: TileMapData): { mainland: Set<number>; island: IslandRegion | null } {
   const { width, height } = map;
   const visited = new Uint8Array(width * height);
@@ -58,7 +64,14 @@ export function detectIslands(map: TileMapData): { mainland: Set<number>; island
   return { mainland, island };
 }
 
-// Is (x,y) part of this island?
+/**
+ * Is (x,y) part of this island?
+ *
+ * @param island - The island.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @returns Whether it is.
+ */
 export function inIsland(island: IslandRegion, x: number, y: number): boolean {
   return island.tiles.has(y * island.w + x);
 }
@@ -73,18 +86,39 @@ function tileInSet(rng: RNG, map: TileMapData, set: Set<number>): { x: number; y
   throw new Error('World generation produced no land in the requested region');
 }
 
-// A random passable tile on the MAINLAND. `mainland` is the set from detectIslands.
+/**
+ * A random passable tile on the MAINLAND. `mainland` is the set from detectIslands.
+ *
+ * @param rng - The seeded random source.
+ * @param map - The tile map.
+ * @param mainland - The mainland's tiles.
+ * @returns The tile.
+ */
 export function findMainlandTile(rng: RNG, map: TileMapData, mainland: Set<number>): { x: number; y: number } {
   return tileInSet(rng, map, mainland);
 }
 
-// A random passable tile ON the island, or null if there is none.
+/**
+ * A random passable tile ON the island, or null if there is none.
+ *
+ * @param rng - The seeded random source.
+ * @param map - The tile map.
+ * @param island - The island, or null.
+ * @returns The tile, or null.
+ */
 export function findIslandTile(rng: RNG, map: TileMapData, island: IslandRegion | null): { x: number; y: number } | null {
   if (!island || island.tiles.size === 0) return null;
   return tileInSet(rng, map, island.tiles);
 }
 
-// A mainland tile bordering water — a coastal spot for a fishery/dock (M24). Null if none.
+/**
+ * A mainland tile bordering water — a coastal spot for a fishery/dock (M24). Null if none.
+ *
+ * @param rng - The seeded random source.
+ * @param map - The tile map.
+ * @param mainland - The mainland's tiles.
+ * @returns The tile, or null.
+ */
 export function findMainlandCoastalTile(rng: RNG, map: TileMapData, mainland: Set<number>): { x: number; y: number } | null {
   const borders = (x: number, y: number) => isWater(map, x + 1, y) || isWater(map, x - 1, y) || isWater(map, x, y + 1) || isWater(map, x, y - 1);
   for (let attempt = 0; attempt < 300; attempt++) {

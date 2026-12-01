@@ -20,6 +20,14 @@ import type { ChronicleData } from '../../history/chronicle.ts';
 import { emitEvent } from '../../history/eventlog.ts';
 import { remember } from '../../ai/memory.ts';
 
+/**
+ * Let eligible couples conceive children, below the population cap.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param content - The loaded content.
+ */
 export function runReproductionSystem(world: World, cfg: SimConfig, rng: RNG, content: Content): void {
   const birthChance = cfg.birthChancePerDay / cfg.ticksPerDay;
 

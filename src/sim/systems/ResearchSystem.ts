@@ -15,6 +15,13 @@ import type { ChronicleData } from '../../history/chronicle.ts';
 
 const RESEARCH_BONUS = 0.12;   // each `research` tech (scholarship/computing) speeds research (M25)
 
+/**
+ * Accumulate each tribe's research and climb the tech ladder.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runResearchSystem(world: World, cfg: SimConfig, content: Content): void {
   const store = getOrgStore(world);
   if (!store) return;

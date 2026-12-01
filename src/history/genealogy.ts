@@ -9,6 +9,7 @@ import type { Agent, Tombstone, Lineage, Clock } from '../sim/components.ts';
 import type { SimConfig } from '../sim/config.ts';
 import { ticksPerYear } from '../sim/config.ts';
 
+/** One soul in the family forest, living or buried, and where they sit in the layout. */
 export interface ForestNode {
   id: EntityId;
   name: string;
@@ -25,6 +26,7 @@ export interface ForestNode {
   partner: EntityId | null;
 }
 
+/** The family forest: every soul, the couples, and the layout's size. */
 export interface Forest {
   nodes: ForestNode[];
   byId: Map<EntityId, ForestNode>;
@@ -51,6 +53,15 @@ function surnameOf(name: string): string {
   return parts.length ? parts[parts.length - 1] : name;
 }
 
+/**
+ * Build the family forest from the living (their `Lineage`) and the buried (their `Tombstone`).
+ *
+ * A pure read: no sim state is touched.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings, for the calendar.
+ * @returns The forest.
+ */
 export function buildForest(world: World, cfg: SimConfig): Forest {
   const tpy = ticksPerYear(cfg);
   const clockEnts = world.query(C_CLOCK);
@@ -149,8 +160,14 @@ export function buildForest(world: World, cfg: SimConfig): Forest {
   return { nodes, byId, couples, generations, width };
 }
 
-// A soul's whole bloodline: their ancestors + descendants + self, plus everyone's partner (so
-// couples stay together). Used by the family-forest "focus this person" filter (M35 s2).
+/**
+ * A soul's whole bloodline: their ancestors + descendants + self, plus everyone's partner (so
+ * couples stay together). Used by the family-forest "focus this person" filter (M35 s2).
+ *
+ * @param f - The forest.
+ * @param id - The soul's entity id.
+ * @returns The souls in the bloodline.
+ */
 export function bloodline(f: Forest, id: EntityId): Set<EntityId> {
   const set = new Set<EntityId>();
   const up = [id];
@@ -161,8 +178,13 @@ export function bloodline(f: Forest, id: EntityId): Set<EntityId> {
   return set;
 }
 
-// The souls in a still-living line: every living soul + all their ancestors (+ partners) — i.e.
-// the lines that haven't died out. Used by the "living lines only" filter (M35 s2).
+/**
+ * The souls in a still-living line: every living soul + all their ancestors (+ partners) — i.e.
+ * the lines that haven't died out. Used by the "living lines only" filter (M35 s2).
+ *
+ * @param f - The forest.
+ * @returns The souls in living lines.
+ */
 export function livingLines(f: Forest): Set<EntityId> {
   const set = new Set<EntityId>();
   for (const n of f.nodes) if (n.alive) {

@@ -1,3 +1,5 @@
+// The simulation's heartbeat: `tick` runs every system once, in a fixed and
+// deterministic order, and `runTicks` advances a run by many ticks.
 import type { World } from './ecs.ts';
 import type { EntityId } from './ecs.ts';
 import type { RNG } from './rng.ts';
@@ -59,9 +61,18 @@ import { runMagicSystem }    from './systems/MagicSystem.ts';
 import type { AIProvider } from '../ai/provider.ts';
 import { stubProvider } from '../ai/stubProvider.ts';
 
-// System execution order is fixed and deterministic. The world (flora/resources)
-// updates first, then sapient agents act, then fauna act on the resulting world.
-// `provider` defaults to the deterministic stub, so headless runs stay reproducible.
+/**
+ * System execution order is fixed and deterministic. The world (flora/resources)
+ * updates first, then sapient agents act, then fauna act on the resulting world.
+ * `provider` defaults to the deterministic stub, so headless runs stay reproducible.
+ *
+ * @param world - The world.
+ * @param rng - The seeded random source.
+ * @param cfg - The simulation's settings.
+ * @param clockEntity - The clock's entity.
+ * @param content - The loaded content.
+ * @param provider - The AI provider.
+ */
 export function tick(
   world: World, rng: RNG, cfg: SimConfig, clockEntity: EntityId, content: Content,
   provider: AIProvider = stubProvider,
@@ -121,6 +132,17 @@ export function tick(
   runSpecialAgentSystem(world, cfg, rng, content); // monsters roam, menace, & are slain (M21)
 }
 
+/**
+ * Advance the simulation `n` ticks.
+ *
+ * @param world - The world.
+ * @param rng - The seeded random source.
+ * @param cfg - The simulation's settings.
+ * @param clockEntity - The clock's entity.
+ * @param content - The loaded content.
+ * @param n - How many ticks.
+ * @param provider - The AI provider.
+ */
 export function runTicks(
   world: World, rng: RNG, cfg: SimConfig, clockEntity: EntityId, content: Content, n: number,
   provider: AIProvider = stubProvider,

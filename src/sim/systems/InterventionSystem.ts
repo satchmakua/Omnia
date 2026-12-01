@@ -11,6 +11,14 @@ import type { RNG } from '../rng.ts';
 import type { Content } from '../../content/loader.ts';
 import { applyIntervention } from '../interventions.ts';
 
+/**
+ * Apply the player's god-mode interventions due this tick.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param content - The loaded content.
+ */
 export function runInterventionSystem(world: World, cfg: SimConfig, rng: RNG, content: Content): void {
   const ents = world.query(C_INTERVENTIONS);
   if (!ents.length) return;

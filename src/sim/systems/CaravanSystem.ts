@@ -21,6 +21,12 @@ function hash(s: string, n: number): number {
   return h >>> 0;
 }
 
+/**
+ * Run trade caravans between friendly mainland clans' seats, as diplomacy allows.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runCaravanSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

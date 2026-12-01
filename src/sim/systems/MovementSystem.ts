@@ -19,6 +19,14 @@ const RELAX_FIDGET = 0.4;   // a folk at leisure strolls/potters about now and t
 const HUNT_MEAL = 0.7;   // hunger a hungry agent gains from hunting a fauna (M8 slice 5)
 const HOME_REST_BONUS = 1.4;   // one's own bed restores energy faster than rough sleeping (M11 s2)
 
+/**
+ * Move every mobile creature toward its goal, one free tile at a time.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param content - The loaded content.
+ */
 export function runMovementSystem(world: World, cfg: SimConfig, rng: RNG, content: Content): void {
   const forage = content.capabilities.require('forage');
   const clockEnts = world.query(C_CLOCK);

@@ -16,6 +16,13 @@ import { emitEvent } from '../../history/eventlog.ts';
 import { chronicleAdd } from '../../history/chronicle.ts';
 import type { ChronicleData } from '../../history/chronicle.ts';
 
+/**
+ * On the generational schedule, drift languages by sound change and cultures on their values.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runEvolutionSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const cstore = getCultureStore(world);
   const lstore = getLanguageStore(world);

@@ -32,6 +32,13 @@ const WARD_RADIUS = 2;
 const CURSE_RADIUS = 2;
 const OFF = [-1, 0, 1];
 
+/**
+ * Let mages cast their school's spells on their neighbours, as mana allows.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param _rng - Not used.
+ */
 export function runMagicSystem(world: World, cfg: SimConfig, _rng: unknown): void {
   const clockEnts = world.query(C_CLOCK);
   const tick = clockEnts.length ? world.getComponent<Clock>(clockEnts[0], C_CLOCK)!.tick : 0;

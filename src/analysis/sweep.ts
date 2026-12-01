@@ -17,6 +17,7 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.l
 
 // ── One scenario ─────────────────────────────────────────────────────────────────
 
+/** How one headless run ended: population, survival, extinction and the like. */
 export interface ScenarioOutcome {
   seed: number;
   ticks: number;
@@ -27,9 +28,17 @@ export interface ScenarioOutcome {
   finalFauna: number;
 }
 
-// Run one headless scenario to its outcome. Population is sampled every `sampleEvery`
-// ticks (cheap) to capture the peak and detect extinction; once everyone is dead the
-// town can never recover (no living adults → no births), so we stop early.
+/**
+ * Run one headless scenario to its outcome. Population is sampled every `sampleEvery`
+ * ticks (cheap) to capture the peak and detect extinction; once everyone is dead the
+ * town can never recover (no living adults → no births), so we stop early.
+ *
+ * @param cfg - The run's config.
+ * @param content - The loaded content.
+ * @param ticks - The most ticks to run.
+ * @param sampleEvery - How often to sample the population, in ticks.
+ * @returns The outcome.
+ */
 export function runScenario(
   cfg: SimConfig, content: Content, ticks: number, sampleEvery = 100,
 ): ScenarioOutcome {
@@ -59,6 +68,7 @@ export function runScenario(
 
 // ── A sweep over one parameter ────────────────────────────────────────────────────
 
+/** One value of a swept parameter: its runs and their summary. */
 export interface SweepPoint {
   value: number;
   runs: ScenarioOutcome[];
@@ -67,6 +77,7 @@ export interface SweepPoint {
   meanPeakPopulation: number;
 }
 
+/** Where a swept metric crosses a critical level: the bracketing values and the estimate. */
 export interface Transition {
   metric: string;
   critical: number;     // the level crossed (e.g. survivalRate 0.5)
@@ -76,6 +87,7 @@ export interface Transition {
   drop: number;         // magnitude of the metric change across the bracket (sharpness)
 }
 
+/** A parameter sweep: the parameter, the runs at each value, and the survival transition found. */
 export interface SweepResult {
   param: keyof SimConfig;
   ticks: number;
@@ -84,8 +96,18 @@ export interface SweepResult {
   transition: Transition | null;
 }
 
-// Vary `param` across `values`, running every `seed` to `ticks`, and locate the
-// survival phase transition (survivalRate crossing 0.5).
+/**
+ * Vary `param` across `values`, running every `seed` to `ticks`, and locate the
+ * survival phase transition (survivalRate crossing 0.5).
+ *
+ * @param base - The config every run starts from.
+ * @param content - The loaded content.
+ * @param param - The parameter to vary.
+ * @param values - Its values.
+ * @param seeds - The seeds to run at each value.
+ * @param ticks - How many ticks each run lasts.
+ * @returns The sweep.
+ */
 export function sweepParam(
   base: SimConfig, content: Content, param: keyof SimConfig,
   values: number[], seeds: number[], ticks: number,
@@ -103,9 +125,16 @@ export function sweepParam(
   return { param, ticks, seeds, points, transition: findTransition(points, p => p.survivalRate, 0.5) };
 }
 
-// Find where a per-point metric crosses `critical`, between adjacent sweep points.
-// Returns the sharpest such crossing (largest jump), linearly interpolated in
-// parameter space — that interpolated value is the located tipping point.
+/**
+ * Find where a per-point metric crosses `critical`, between adjacent sweep points.
+ * Returns the sharpest such crossing (largest jump), linearly interpolated in
+ * parameter space — that interpolated value is the located tipping point.
+ *
+ * @param points - The sweep's points, in parameter order.
+ * @param metric - The metric to read from each point.
+ * @param critical - The level to cross.
+ * @returns The sharpest crossing, or null.
+ */
 export function findTransition(
   points: SweepPoint[], metric: (p: SweepPoint) => number, critical: number,
 ): Transition | null {

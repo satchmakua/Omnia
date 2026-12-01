@@ -18,6 +18,12 @@ import type { AlignKey } from '../heredity.ts';
 import { earn } from '../economy.ts';
 import { emitEvent } from '../../history/eventlog.ts';
 
+/**
+ * Carry out the riders of each sworn vow.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runVowSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

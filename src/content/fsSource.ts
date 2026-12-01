@@ -18,12 +18,25 @@ function walk(dir: string, root: string, out: Map<string, string>): void {
   }
 }
 
+/**
+ * Read every content file under a folder, by its path relative to the folder.
+ *
+ * @param root - The content folder.
+ * @returns Each file's text, by relative path.
+ */
 export function readContentFiles(root = './content'): Map<string, string> {
   const files = new Map<string, string>();
   walk(root, root, files);
   return files;
 }
 
+/**
+ * Read and load the content under a folder.
+ *
+ * @param root - The content folder.
+ * @returns The loaded content.
+ * @throws Error listing every problem, if any file is malformed or invalid.
+ */
 export function loadContentFromDisk(root = './content'): Content {
   return loadContent(readContentFiles(root));
 }

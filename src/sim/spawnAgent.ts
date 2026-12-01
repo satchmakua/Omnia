@@ -27,8 +27,13 @@ import { nativeFluency } from '../lang/fluency.ts';
 import { MOOD_BASELINE } from './systems/MoodSystem.ts';
 import { schoolIds } from '../magic/schools.ts';
 
-// Re-surname a living agent to their clan (M20): their family name IS the clan's word, so a
-// clan reassignment (world-gen founding, or a schism) renames them. Keeps the given name.
+/**
+ * Re-surname a living agent to their clan (M20): their family name IS the clan's word, so a
+ * clan reassignment (world-gen founding, or a schism) renames them. Keeps the given name.
+ *
+ * @param agent - The agent; renamed in place.
+ * @param clanWord - The clan's word.
+ */
 export function renameToClan(agent: Agent, clanWord: string): void {
   if (!clanWord) return;   // defensive (e.g. a pre-M20 save whose clan has no `surname`)
   const given = agent.name.split(' ').slice(0, -1).join(' ');
@@ -36,6 +41,7 @@ export function renameToClan(agent: Agent, clanWord: string): void {
   agent.surname = clanWord;
 }
 
+/** Where to spawn an agent and how old, and what a child inherits: parents, surname, culture, tribe and faith. */
 export interface SpawnOpts {
   x: number;
   y: number;
@@ -48,6 +54,17 @@ export interface SpawnOpts {
   religionId?: string;         // inherited faith (children); founders are assigned one at world-gen (M18)
 }
 
+/**
+ * Spawn an agent of a species: a founder rolled fresh, or a child of the given parents.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param species - The agent's species.
+ * @param content - The loaded content.
+ * @param opts - Where to spawn them, and their parents if any.
+ * @returns The new entity.
+ */
 export function spawnAgent(
   world: World, cfg: SimConfig, rng: RNG, species: Species, content: Content, opts: SpawnOpts,
 ): EntityId {

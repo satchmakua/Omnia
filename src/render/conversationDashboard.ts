@@ -26,9 +26,15 @@ const INNER: Record<string, { glyph: string; color: string }> = {
   reflect: { glyph: '✦', color: '#9fd0c0' },
 };
 
+/** The Conversation lens (hotkey V): the town's recent exchanges, coloured by mood and relationship. */
 export class ConversationDashboard extends ModalPanel {
   constructor() { super('Conversation', '640px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void {
     const cEnts = world.query(C_CONVOLOG);
     const clog = cEnts.length ? world.getComponent<ConversationLogData>(cEnts[0], C_CONVOLOG) : undefined;

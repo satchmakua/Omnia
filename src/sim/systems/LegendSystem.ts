@@ -19,6 +19,12 @@ import type { ChronicleData } from '../../history/chronicle.ts';
 
 const MAX_FIGURES = 80;
 
+/**
+ * Enshrine any living soul who has crossed into legend.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runLegendSystem(world: World, cfg: SimConfig): void {
   const figEnts = world.query(C_FIGURES);
   if (!figEnts.length) return;

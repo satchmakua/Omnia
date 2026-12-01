@@ -12,6 +12,7 @@ import type { CultureStoreData } from './cultureStore.ts';
 import { forkLanguage } from '../lang/languageStore.ts';
 import type { LanguageStoreData } from '../lang/languageStore.ts';
 
+/** A schism that fired: the parent culture, the daughter culture and tongue, and how many moved. */
 export interface SchismResult {
   parentCulture: string;
   daughterCulture: string;
@@ -19,8 +20,18 @@ export interface SchismResult {
   moved: number;
 }
 
-// At most one schism per call (keeps the event rare and legible). Returns the schism,
-// or null if none fired.
+/**
+ * At most one schism per call (keeps the event rare and legible). Returns the schism,
+ * or null if none fired.
+ *
+ * @param world - The world.
+ * @param cstore - The culture store.
+ * @param lstore - The language store.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param tick - The current tick.
+ * @returns The schism, or null.
+ */
 export function maybeSchism(
   world: World, cstore: CultureStoreData, lstore: LanguageStoreData,
   cfg: SimConfig, rng: RNG, tick: number,

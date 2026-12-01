@@ -18,6 +18,13 @@ import { C_CHRONICLE } from '../components.ts';
 import type { ChronicleData } from '../../history/chronicle.ts';
 import { getOrgStore, areAtWar } from '../../org/orgStore.ts';
 
+/**
+ * Let predators beside folk strike, and resolve the exchanges.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runCombatSystem(world: World, cfg: SimConfig, rng: RNG): void {
   // Folk indexed by tile, for cheap adjacency lookup.
   const folkAt = new Map<number, EntityId>();

@@ -27,6 +27,7 @@ export const SpeciesSchema = z.object({
   }).partial().default({}),
 }).strict();
 
+/** A species, as content declares it (validated by `SpeciesSchema`). */
 export type Species = z.infer<typeof SpeciesSchema>;
 
 // ── Capability ────────────────────────────────────────────────────────────────
@@ -48,6 +49,7 @@ export const CapabilitySchema = z.object({
   power: z.number().default(0),
 }).strict();
 
+/** A capability, as content declares it (validated by `CapabilitySchema`). */
 export type Capability = z.infer<typeof CapabilitySchema>;
 
 // ── Flora ─────────────────────────────────────────────────────────────────────
@@ -62,6 +64,7 @@ export const FloraSchema = z.object({
   spreadChancePerDay: z.number().min(0).max(1).default(0),  // chance to seed a neighbour
 }).strict();
 
+/** A plant or fungus species, as content declares it (validated by `FloraSchema`). */
 export type Flora = z.infer<typeof FloraSchema>;
 
 // ── Fauna ─────────────────────────────────────────────────────────────────────
@@ -77,6 +80,7 @@ export const FaunaSchema = z.object({
   breedCooldownDays: z.number().min(0).default(1),
 }).strict();
 
+/** An animal species, as content declares it (validated by `FaunaSchema`). */
 export type Fauna = z.infer<typeof FaunaSchema>;
 
 // ── Resource ──────────────────────────────────────────────────────────────────
@@ -90,6 +94,7 @@ export const ResourceSchema = z.object({
   regenPerDay: z.number().min(0).default(0),  // only meaningful when renewable
 }).strict();
 
+/** A resource type, as content declares it (validated by `ResourceSchema`). */
 export type Resource = z.infer<typeof ResourceSchema>;
 
 // ── Profession ────────────────────────────────────────────────────────────────
@@ -109,6 +114,7 @@ export const ProfessionSchema = z.object({
   tends: z.boolean().default(false),             // a care trade (M30) — a healer's house; its workforce tends the afflicted
 }).strict();
 
+/** A profession, as content declares it (validated by `ProfessionSchema`). */
 export type Profession = z.infer<typeof ProfessionSchema>;
 
 // ── Biome ─────────────────────────────────────────────────────────────────────
@@ -132,7 +138,9 @@ export const BiomeSchema = z.object({
   resources: z.array(SpawnEntry).default([]),
 }).strict();
 
+/** A biome, as content declares it (validated by `BiomeSchema`). */
 export type Biome = z.infer<typeof BiomeSchema>;
+/** One entry of a biome's spawn table. */
 export type SpawnTableEntry = z.infer<typeof SpawnEntry>;
 
 // ── Language ──────────────────────────────────────────────────────────────────
@@ -155,6 +163,7 @@ export const LanguageSchema = z.object({
   soundChangeRate: z.number().min(0).max(1).default(0.1),  // per era; higher = faster drift (M7 slice 3)
 }).strict();
 
+/** A seed language, as content declares it (validated by `LanguageSchema`). */
 export type Language = z.infer<typeof LanguageSchema>;
 
 // ── Culture ───────────────────────────────────────────────────────────────────
@@ -176,7 +185,9 @@ export const CultureSchema = z.object({
   cohesion: z.number().min(0).max(1).default(0.5),       // resistance to value drift (M7 slice 3)
 }).strict();
 
+/** A seed culture, as content declares it (validated by `CultureSchema`). */
 export type Culture = z.infer<typeof CultureSchema>;
+/** A culture's positions on the value axes, each 0 to 1. */
 export type CultureValues = Culture['values'];
 
 // A technology node (M17) — one rung on the ladder organizations climb by research. Data
@@ -193,6 +204,7 @@ export const TechSchema = z.object({
   blurb: z.string().default(''),
 }).strict();
 
+/** A technology node, as content declares it (validated by `TechSchema`). */
 export type Tech = z.infer<typeof TechSchema>;
 
 // ── World event (M19) ──────────────────────────────────────────────────────────
@@ -214,6 +226,7 @@ export const WorldEventSchema = z.object({
   season: z.enum(['Spring', 'Summer', 'Autumn', 'Winter']).optional(),  // restrict to a season (M19 seasons slice)
 }).strict();
 
+/** A world event, as content declares it (validated by `WorldEventSchema`). */
 export type WorldEvent = z.infer<typeof WorldEventSchema>;
 
 // ── Good (M23) ──────────────────────────────────────────────────────────────────
@@ -229,6 +242,7 @@ export const GoodSchema = z.object({
   power: z.number().min(0).default(0),   // combat bonus when equipped (weapon → damage, armour → soak) (M23 s3)
 }).strict();
 
+/** A crafted good, as content declares it (validated by `GoodSchema`). */
 export type Good = z.infer<typeof GoodSchema>;
 
 // ── Recipe (M23) ────────────────────────────────────────────────────────────────
@@ -246,6 +260,7 @@ export const RecipeSchema = z.object({
   skillGain: z.number().min(0).default(0.1),                  // skill gained per craft (learn-by-doing)
 }).strict();
 
+/** A crafting recipe, as content declares it (validated by `RecipeSchema`). */
 export type Recipe = z.infer<typeof RecipeSchema>;
 
 // ── Wonder (M20 s3b) ────────────────────────────────────────────────────────────
@@ -260,6 +275,7 @@ export const WonderSchema = z.object({
   blurb: z.string().default(''),
 }).strict();
 
+/** A wonder, as content declares it (validated by `WonderSchema`). */
 export type Wonder = z.infer<typeof WonderSchema>;
 
 // ── Monster / special agent (M21) ───────────────────────────────────────────────
@@ -280,6 +296,7 @@ export const MonsterSchema = z.object({
   despawnDays: z.number().positive().default(12),  // it leaves (or fades) after this long if not slain
 }).strict();
 
+/** A monster or special agent, as content declares it (validated by `MonsterSchema`). */
 export type Monster = z.infer<typeof MonsterSchema>;
 
 // ── Magic school (M26) ────────────────────────────────────────────────────────
@@ -294,6 +311,7 @@ export const SpellSchema = z.object({
   effect: z.string().min(1),       // a spell-effect tag; code must implement it (effects.ts)
 }).strict();
 
+/** One spell of a magic school (validated by `SpellSchema`). */
 export type MageSpell = z.infer<typeof SpellSchema>;
 
 export const MagicSchoolSchema = z.object({
@@ -304,6 +322,7 @@ export const MagicSchoolSchema = z.object({
   spells: z.array(SpellSchema).min(1),
 }).strict();
 
+/** A magic school, as content declares it (validated by `MagicSchoolSchema`). */
 export type MagicSchool = z.infer<typeof MagicSchoolSchema>;
 
 // ── Building (M21) ──────────────────────────────────────────────────────────────
@@ -324,6 +343,7 @@ export const BuildingSchema = z.object({
   minPopulation: z.number().int().min(0).default(0),  // the town raises it once it grows this big (0 = a founding landmark)
 }).strict();
 
+/** A civic building, as content declares it (validated by `BuildingSchema`). */
 export type Building = z.infer<typeof BuildingSchema>;
 
 // ── Herbal remedy (M30 s2) ────────────────────────────────────────────────────
@@ -341,6 +361,7 @@ export const RemedySchema = z.object({
   potency: z.number().min(0).max(1).default(0.15),    // per-day chance it contributes toward a cure when the afflicted is tended
 }).strict();
 
+/** A herbal remedy, as content declares it (validated by `RemedySchema`). */
 export type Remedy = z.infer<typeof RemedySchema>;
 
 // ── God-mode power (M27 s2) ───────────────────────────────────────────────────
@@ -363,6 +384,7 @@ export const PowerSchema = z.object({
   cooldownDays: z.number().min(0).default(0),             // recharge before it may be used again (UI-enforced, slice 3)
 }).strict();
 
+/** A god-mode power, as content declares it (validated by `PowerSchema`). */
 export type Power = z.infer<typeof PowerSchema>;
 
 // Maps a top-level content folder to its schema. The loader uses this to pick
@@ -389,4 +411,5 @@ export const FOLDER_SCHEMAS = {
   remedies: RemedySchema,
 } as const;
 
+/** A top-level content folder's name. */
 export type ContentFolder = keyof typeof FOLDER_SCHEMAS;

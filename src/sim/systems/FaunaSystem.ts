@@ -22,6 +22,13 @@ const PREDATOR_MEAL = 0.8;   // hunger a predator gains from catching a grazer
 // predators hunt hard where grazers are dense, and leave the thin spots be.
 const PREDATOR_SIGHT = 5;
 
+/**
+ * Let each animal get hungrier, feed, breed or starve.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runFaunaSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const mapEnts = world.query(C_TILEMAP);
   const map = mapEnts.length ? world.getComponent<TileMapData>(mapEnts[0], C_TILEMAP) : undefined;

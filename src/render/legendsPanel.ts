@@ -45,11 +45,21 @@ function chart(label: string, latest: string, values: number[], color: string): 
     ${sparkline(values, color)}</div>`;
 }
 
+/** The Legends view (hotkey C): the Chronicle read as a story, then the town's statistics over time. */
 export class LegendsPanel {
   private readonly contentEl = document.createElement('div');
 
-  /** The content element, hosted as a tab by the master view (M10). */
+  /**
+   * The content element, hosted as a tab by the master view (M10).
+   *
+   * @returns The element.
+   */
   get content(): HTMLElement { return this.contentEl; }
+  /**
+   * Render the view from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private get<T>(world: World, comp: string): T | undefined {
@@ -57,6 +67,11 @@ export class LegendsPanel {
     return ents.length ? world.getComponent<T>(ents[0], comp) : undefined;
   }
 
+  /**
+   * Render the Chronicle and the statistics from the current world.
+   *
+   * @param world - The world.
+   */
   render(world: World): void {
     const chronicle = this.get<ChronicleData>(world, C_CHRONICLE);
     const stats = this.get<WorldStatsData>(world, C_WORLDSTATS);

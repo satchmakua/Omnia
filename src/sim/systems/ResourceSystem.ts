@@ -4,6 +4,11 @@ import type { World } from '../ecs.ts';
 import { C_RESOURCE } from '../components.ts';
 import type { Resource } from '../components.ts';
 
+/**
+ * Regrow renewable resource nodes toward full.
+ *
+ * @param world - The world.
+ */
 export function runResourceSystem(world: World): void {
   for (const e of world.query(C_RESOURCE)) {
     const r = world.getComponent<Resource>(e, C_RESOURCE)!;

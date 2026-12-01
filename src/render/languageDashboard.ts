@@ -16,9 +16,15 @@ import { ModalPanel, SECTION } from './modalPanel.ts';
 
 interface Speakers { native: number; learned: number; }
 
+/** The Language lens (hotkey N): what each living tongue sounds like — its phonemes, syllables and names. */
 export class LanguageDashboard extends ModalPanel {
   constructor() { super('Language', '620px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void {
     const lstore = getLanguageStore(world);
     if (!lstore) { this.body.innerHTML = `<div style="color:#778">No tongues loaded.</div>`; return; }

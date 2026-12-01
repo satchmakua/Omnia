@@ -16,6 +16,7 @@ import { isKnownPowerEffect } from '../sim/powers.ts';
 import { isAfflictionKind, isTreatableKind } from '../sim/afflictions.ts';
 import { setMagicSchools } from '../magic/schools.ts';
 
+/** Every kind of content, each in its own id-keyed registry. */
 export interface Content {
   species: Registry<Species>;
   capabilities: Registry<Capability>;
@@ -56,6 +57,10 @@ function formatZodError(relPath: string, err: z.ZodError): string {
  * Throws an aggregated, human-readable error if ANY file is malformed,
  * fails schema validation, or references an unimplemented effect tag.
  * Fail loud, early, helpful (CONTENT_AND_DATA Rule 1).
+ *
+ * @param files - Each file's YAML text, by relative path.
+ * @returns The loaded content.
+ * @throws Error listing every problem found.
  */
 export function loadContent(files: Map<string, string>): Content {
   const buckets: Record<ContentFolder, unknown[]> = {

@@ -12,6 +12,13 @@ import type { TileMapData } from '../../world/tilemap.ts';
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
+/**
+ * Grow plants toward maturity and let them spread, within the flora cap.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runFloraSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const mapEnts = world.query(C_TILEMAP);
   const map = mapEnts.length ? world.getComponent<TileMapData>(mapEnts[0], C_TILEMAP) : undefined;

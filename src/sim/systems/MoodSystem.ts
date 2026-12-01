@@ -26,12 +26,24 @@ const ADJUST_PER_DAY = 0.34;    // mood drifts ~⅓ of the way to its target eac
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
-// The friendship-warmth multiplier from a pair's mood: centred on the baseline (no change
-// for typical folk), lifted by contentment, damped by misery. Used by SocialSystem.
+/**
+ * The friendship-warmth multiplier from a pair's mood: centred on the baseline (no change
+ * for typical folk), lifted by contentment, damped by misery. Used by SocialSystem.
+ *
+ * @param a - One agent's mood.
+ * @param b - The other's.
+ * @returns The multiplier.
+ */
 export function moodWarmth(a: number, b: number): number {
   return 0.7 + 0.5 * ((a + b) / 2);   // avg 0.6 → 1.0; avg 1 → 1.2; avg 0 → 0.7
 }
 
+/**
+ * Drift each agent's mood toward what their circumstances warrant.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runMoodSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

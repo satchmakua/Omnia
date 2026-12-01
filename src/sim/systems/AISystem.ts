@@ -64,6 +64,13 @@ interface Env {
   state?: AIRunnerState;   // async only
 }
 
+/**
+ * Run the soul layer: on each agent's schedule, reflect, and at meaningful moments speak, dream or resolve.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param provider - The AI provider.
+ */
 export function runAISystem(world: World, cfg: SimConfig, provider: AIProvider): void {
   const clockEnts = world.query(C_CLOCK);
   const clock = clockEnts.length ? world.getComponent<Clock>(clockEnts[0], C_CLOCK) : undefined;

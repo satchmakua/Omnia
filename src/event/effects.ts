@@ -25,6 +25,7 @@ import type { EventKind } from '../history/eventlog.ts';
 import { chronicleAdd } from '../history/chronicle.ts';
 import type { ChronicleData } from '../history/chronicle.ts';
 
+/** What a world event's effect acts on: the world, the settings, the seeded random source and the tick. */
 export interface EventEffectContext {
   world: World;
   cfg: SimConfig;
@@ -32,13 +33,16 @@ export interface EventEffectContext {
   tick: number;
 }
 
+/** The code behind one world-event effect tag. */
 export type EventEffectFn = (ctx: EventEffectContext) => void;
 
 const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
 
 export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
-  // A bountiful harvest: every plant surges toward ripeness, so foraging is easy
-  // for a while. Bounded by the [0,1] maturity range.
+  /**
+   * A bountiful harvest: every plant surges toward ripeness, so foraging is easy
+   * for a while. Bounded by the [0,1] maturity range.
+   */
   bountiful_harvest: ({ world }) => {
     for (const e of world.query(C_FLORA)) {
       const f = world.getComponent<Flora>(e, C_FLORA)!;
@@ -46,8 +50,10 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
     }
   },
 
-  // A festival / day of gladness: the town's spirits lift and folk are entertained — they attend
-  // (M28: a fun spike). A temporary bump that MoodSystem then drifts back toward circumstance.
+  /**
+   * A festival / day of gladness: the town's spirits lift and folk are entertained — they attend
+   * (M28: a fun spike). A temporary bump that MoodSystem then drifts back toward circumstance.
+   */
   festival: ({ world }) => {
     for (const e of world.query(C_AGENT)) {
       const a = world.getComponent<Agent>(e, C_AGENT)!;
@@ -57,8 +63,10 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
     }
   },
 
-  // A great discovery: a windfall of insight speeds every living tribe's research,
-  // nudging the tech ladder forward (the ResearchSystem spends the accumulated points).
+  /**
+   * A great discovery: a windfall of insight speeds every living tribe's research,
+   * nudging the tech ladder forward (the ResearchSystem spends the accumulated points).
+   */
   great_discovery: ({ world, cfg }) => {
     const store = getOrgStore(world);
     if (!store) return;
@@ -69,10 +77,12 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
   },
 
   // ── Disasters (slice 2): real, but survivable, harm ─────────────────────────────
-  // Famine: the crops fail — every plant withers most of the way back, so foraging
-  // grows lean until the land recovers. Hardship pulls folk together: each living
-  // culture drifts a touch more *communal* (thriftier, more sharing — the long-deferred
-  // famine→thrift value response, D26, via wealthGoalFactor). Bounded; no deaths of its own.
+  /**
+   * Famine: the crops fail — every plant withers most of the way back, so foraging
+   * grows lean until the land recovers. Hardship pulls folk together: each living
+   * culture drifts a touch more *communal* (thriftier, more sharing — the long-deferred
+   * famine→thrift value response, D26, via wealthGoalFactor). Bounded; no deaths of its own.
+   */
   famine: ({ world }) => {
     for (const e of world.query(C_FLORA)) {
       const f = world.getComponent<Flora>(e, C_FLORA)!;
@@ -84,9 +94,11 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
     }
   },
 
-  // Plague: a sickness sweeps the town — about half the folk fall ill and lose health.
-  // The hale shrug it off (HealthSystem heals them); the frail and the old may not. The
-  // health hit is modest, so it's a brush with mortality, not a culling.
+  /**
+   * Plague: a sickness sweeps the town — about half the folk fall ill and lose health.
+   * The hale shrug it off (HealthSystem heals them); the frail and the old may not. The
+   * health hit is modest, so it's a brush with mortality, not a culling.
+   */
   plague: ({ world, rng }) => {
     for (const e of world.query(C_AGENT, C_HEALTH)) {
       if (rng() < 0.5) {
@@ -97,9 +109,11 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
     }
   },
 
-  // Earthquake: the ground heaves near an epicenter — folk caught close are hurt, and the
-  // nearest home is toppled to ruin (its owner rebuilds in time). Spatial and structural,
-  // distinct from the town-wide plague. Bounded: one building, a small blast radius.
+  /**
+   * Earthquake: the ground heaves near an epicenter — folk caught close are hurt, and the
+   * nearest home is toppled to ruin (its owner rebuilds in time). Spatial and structural,
+   * distinct from the town-wide plague. Bounded: one building, a small blast radius.
+   */
   earthquake: ({ world, rng }) => {
     const mapEnts = world.query(C_TILEMAP);
     const map = mapEnts.length ? world.getComponent<TileMapData>(mapEnts[0], C_TILEMAP)! : undefined;
@@ -125,9 +139,11 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
   },
 
   // ── Paranormal (slice 4): uncommon, eerie, with real (mostly inner-life) consequences ──
-  // Abduction: a single adult is taken by lights in the sky and returned *changed* — a vivid,
-  // impossible memory (a turning point that the M10 distill may forge into a vow) and a jolt
-  // of unease. No one is lost; the mark is on the soul. rng picks who.
+  /**
+   * Abduction: a single adult is taken by lights in the sky and returned *changed* — a vivid,
+   * impossible memory (a turning point that the M10 distill may forge into a vow) and a jolt
+   * of unease. No one is lost; the mark is on the soul. rng picks who.
+   */
   abduction: ({ world, cfg, rng, tick }) => {
     const adults = world.query(C_AGENT, C_MEMORY).filter(
       e => ageInYears(world.getComponent<Agent>(e, C_AGENT)!.ticksAlive, cfg) >= cfg.adultAgeYears,
@@ -139,8 +155,10 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
     if (a.mood !== undefined) a.mood = clamp01(a.mood - 0.25);
   },
 
-  // Haunting: the restless dead are seen abroad — a town-wide dread settles, every soul's
-  // mood dips (the festival's dark mirror, dampened by the mood→social coupling). Bounded.
+  /**
+   * Haunting: the restless dead are seen abroad — a town-wide dread settles, every soul's
+   * mood dips (the festival's dark mirror, dampened by the mood→social coupling). Bounded.
+   */
   haunting: ({ world }) => {
     for (const e of world.query(C_AGENT)) {
       const a = world.getComponent<Agent>(e, C_AGENT)!;
@@ -148,9 +166,11 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
     }
   },
 
-  // Wild magic surge: raw magic floods the land — every mage is overcharged to full mana and
-  // marked by the surge (a remembered wonder). With no mages it's a portent the Chronicle still
-  // keeps. Bounded (mana sits at maxMana).
+  /**
+   * Wild magic surge: raw magic floods the land — every mage is overcharged to full mana and
+   * marked by the surge (a remembered wonder). With no mages it's a portent the Chronicle still
+   * keeps. Bounded (mana sits at maxMana).
+   */
   wild_magic: ({ world, tick }) => {
     for (const e of world.query(C_AGENT, C_MAGIC)) {
       const m = world.getComponent<Magic>(e, C_MAGIC)!;
@@ -160,6 +180,12 @@ export const EVENT_EFFECTS: Record<string, EventEffectFn> = {
   },
 };
 
+/**
+ * Whether a world-event effect tag has code behind it (content naming an unknown tag fails to load).
+ *
+ * @param tag - The tag.
+ * @returns Whether it is known.
+ */
 export function isKnownEventEffect(tag: string): boolean {
   return Object.prototype.hasOwnProperty.call(EVENT_EFFECTS, tag);
 }
@@ -169,6 +195,12 @@ export function isKnownEventEffect(tag: string): boolean {
  * record a Chronicle legend. The shared "what happens when an event fires" step, called by the
  * scheduled EventSystem (M19) AND by a god-summoned event (M27 s2 — the roadmap's "summon an event
  * via the M19 pipeline"). Deterministic: effects draw only from the supplied seeded `rng`.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param ev - The event.
+ * @param tick - The current tick.
  */
 export function fireWorldEvent(world: World, cfg: SimConfig, rng: RNG, ev: WorldEvent, tick: number): void {
   const effect = EVENT_EFFECTS[ev.effect];

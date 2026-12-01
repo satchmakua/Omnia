@@ -7,9 +7,15 @@ import type { Agent } from '../sim/components.ts';
 import { getReligionStore, isWrathful } from '../religion/religionStore.ts';
 import { ModalPanel, SECTION } from './modalPanel.ts';
 
+/** The Faiths lens (hotkey R): each religion's deity, tenets, devotion, following and sects. */
 export class FaithsDashboard extends ModalPanel {
   constructor() { super('Faiths', '560px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

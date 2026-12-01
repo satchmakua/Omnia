@@ -9,7 +9,9 @@
 // itself is a pure function; the exchange's EFFECTS on the pair (mood, feud heat — M13 s2) are
 // applied by the caller (AISystem.dialoguePass), where the sim state lives.
 
+/** One line of a conversation: who says it, what, and in what spirit. */
 export interface Line { speaker: string; text: string; sentiment: 'warm' | 'neutral' | 'low' | 'cold'; }
+/** How the two speakers stand: partners, friends or rivals. */
 export type Relationship = 'partner' | 'friend' | 'rival';
 type Tone = 'bright' | 'level' | 'low';
 
@@ -164,13 +166,21 @@ function replyRegister(rel: Relationship, openerTone: Tone, replierTone: Tone): 
 const sentimentOf = (rel: Relationship, t: Tone): Line['sentiment'] =>
   rel === 'rival' ? 'cold' : t === 'low' ? 'low' : t === 'bright' ? 'warm' : 'neutral';
 
+/** A speaker: their name, their mood, and (if they have one) their nine-cell alignment key. */
+export interface Voice { name: string; mood: number; align?: string; }   // align: a nine-cell AlignKey
+
 /**
  * Build a short conversation (2 lines, sometimes 3) between two souls, coloured by their moods,
  * relationship, and — for the morally leaning — their ALIGNMENT (M13 s2): about a third of an
  * aligned speaker's lines come from their nine-cell moral register instead of the mood pool.
  * `seed` must be stable for a given exchange (e.g. ids + tick) so it replays identically.
+ *
+ * @param seed - The exchange's stable seed.
+ * @param a - The speaker who opens.
+ * @param b - The one who replies.
+ * @param rel - How they stand.
+ * @returns The lines, in order.
  */
-export interface Voice { name: string; mood: number; align?: string; }   // align: a nine-cell AlignKey
 export function generateConversation(
   seed: string, a: Voice, b: Voice, rel: Relationship,
 ): Line[] {

@@ -10,26 +10,50 @@ import type { RNG } from '../sim/rng.ts';
 
 const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
 
+/** Every faith, by id, how many have ever been founded, and when sects last split off. */
 export interface ReligionStoreData {
   byId: Record<string, Religion>;
   created: number;         // total faiths ever founded — spaces the colour hues
   lastEvolveTick: number;  // the schism clock
 }
 
+/**
+ * Create an empty religion store.
+ *
+ * @returns The store.
+ */
 export function createReligionStore(): ReligionStoreData {
   return { byId: {}, created: 0, lastEvolveTick: 0 };
 }
 
+/**
+ * The world's religion store, if it has one.
+ *
+ * @param world - The world.
+ * @returns The store, or undefined.
+ */
 export function getReligionStore(world: World): ReligionStoreData | undefined {
   const ents = world.query(C_RELIGIONSTORE);
   return ents.length ? world.getComponent<ReligionStoreData>(ents[0], C_RELIGIONSTORE) : undefined;
 }
+/**
+ * Look a faith up by id.
+ *
+ * @param store - The religion store.
+ * @param id - The faith's id.
+ * @returns The faith, or undefined.
+ */
 export function getReligion(store: ReligionStoreData, id: string): Religion | undefined {
   return store.byId[id];
 }
 
-// A hue-spaced colour for the faith (golden-angle steps from a violet base — distinct from
-// the green-based tribe palette so faiths and tribes don't blur together).
+/**
+ * A hue-spaced colour for the faith (golden-angle steps from a violet base — distinct from
+ * the green-based tribe palette so faiths and tribes don't blur together).
+ *
+ * @param index - The faith's founding order.
+ * @returns The colour, as CSS `hsl()`.
+ */
 export function faithColor(index: number): string {
   return `hsl(${Math.round((275 + index * 137.508) % 360)}, 45%, 62%)`;
 }
@@ -66,6 +90,13 @@ const MYTH_CHARGES = [
   'and bade them keep, for all time',
 ] as const;
 
+/**
+ * Weave a faith's founding myth from its deity and tenets, the same every time for the same faith.
+ *
+ * @param deity - The faith's deity.
+ * @param tenets - Its tenets.
+ * @returns The myth.
+ */
 export function mythFor(deity: string, tenets: string[]): string {
   const seed = `${deity}|${tenets.join(',')}`;
   const open = MYTH_OPENINGS[mythHash('o' + seed) % MYTH_OPENINGS.length];
@@ -75,6 +106,17 @@ export function mythFor(deity: string, tenets: string[]): string {
   return `${open}, ${deity} ${deed}, ${charge}: ${tenet}.`;
 }
 
+/**
+ * Found a new faith.
+ *
+ * @param store - The religion store.
+ * @param name - The faith's name.
+ * @param deity - Its deity.
+ * @param tenets - Its tenets.
+ * @param fervor - How devout it starts, 0 to 1.
+ * @param tick - When it is founded.
+ * @returns The faith's id.
+ */
 export function createReligion(store: ReligionStoreData, name: string, deity: string, tenets: string[], fervor: number, tick: number): string {
   const id = `faith.${store.created}`;
   store.byId[id] = {
@@ -86,15 +128,30 @@ export function createReligion(store: ReligionStoreData, name: string, deity: st
   return id;
 }
 
-// A faith's temper (M18 s2b): the warrior-creed faiths are WRATHFUL — their grace-day boon is a curse on
-// a rival's follower; every other faith is BENEVOLENT — it heals & shields its own neediest. An exact
-// match on the fixed tenet vocabulary seeded in world.ts (no fuzzy parsing), so it's stable & pure.
+/**
+ * A faith's temper (M18 s2b): the warrior-creed faiths are WRATHFUL — their grace-day boon is a curse on
+ * a rival's follower; every other faith is BENEVOLENT — it heals & shields its own neediest. An exact
+ * match on the fixed tenet vocabulary seeded in world.ts (no fuzzy parsing), so it's stable & pure.
+ *
+ * @param r - The faith.
+ * @returns Whether it is wrathful.
+ */
 export function isWrathful(r: Religion): boolean {
   return r.tenets.includes('the warrior creed');
 }
 
-// A sect breaks away on schism: it keeps the parent's tenets, takes a new name/deity and a
-// nudged fervor (zeal often runs hotter or cooler in a breakaway), with a descent link.
+/**
+ * A sect breaks away on schism: it keeps the parent's tenets, takes a new name/deity and a
+ * nudged fervor (zeal often runs hotter or cooler in a breakaway), with a descent link.
+ *
+ * @param store - The religion store.
+ * @param parentId - The faith that splits.
+ * @param name - The sect's name.
+ * @param deity - Its deity.
+ * @param tick - When it splits.
+ * @param rng - The seeded random source.
+ * @returns The sect's id.
+ */
 export function forkReligion(store: ReligionStoreData, parentId: string, name: string, deity: string, tick: number, rng: RNG): string {
   const parent = store.byId[parentId];
   const id = `${parentId}.s${tick}`;
@@ -108,8 +165,13 @@ export function forkReligion(store: ReligionStoreData, parentId: string, name: s
   return id;
 }
 
-// Bound the store: drop the oldest extinct faiths beyond the cap (their descent survives in
-// their sects). Living faiths are never pruned.
+/**
+ * Bound the store: drop the oldest extinct faiths beyond the cap (their descent survives in
+ * their sects). Living faiths are never pruned.
+ *
+ * @param store - The religion store.
+ * @param cap - The most faiths to keep.
+ */
 export function pruneReligions(store: ReligionStoreData, cap: number): void {
   const ids = Object.keys(store.byId);
   if (ids.length <= cap) return;
@@ -121,9 +183,16 @@ export function pruneReligions(store: ReligionStoreData, cap: number): void {
   }
 }
 
-// Causal coupling (D26): two of the same faith bond more warmly (shared devotion), scaled by
-// how devout the faith is; folk of different faiths are a touch cooler. Neutral (1) when a
-// faith is absent, so the unbelieving and the test worlds are unaffected.
+/**
+ * Causal coupling (D26): two of the same faith bond more warmly (shared devotion), scaled by
+ * how devout the faith is; folk of different faiths are a touch cooler. Neutral (1) when a
+ * faith is absent, so the unbelieving and the test worlds are unaffected.
+ *
+ * @param store - The religion store.
+ * @param a - One agent's faith.
+ * @param b - The other's.
+ * @returns The factor on how fast friendship warms.
+ */
 export function faithFactor(store: ReligionStoreData | undefined, a: string | undefined, b: string | undefined): number {
   if (!store || !a || !b) return 1;
   if (a === b) return 1 + 0.2 * (store.byId[a]?.fervor ?? 0.5);   // up to +0.2 for the most devout

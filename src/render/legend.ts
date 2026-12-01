@@ -29,6 +29,7 @@ function sectionLabel(text: string): string {
     border-top:1px solid rgba(255,255,255,0.08);padding-top:7px">${text}</div>`;
 }
 
+/** The on-screen legend key: names every map symbol; minimizable, or hidden with the L key. */
 export class Legend {
   private readonly panel: HTMLDivElement;
   private readonly body: HTMLDivElement;
@@ -47,7 +48,7 @@ export class Legend {
     document.body.appendChild(this.panel);
   }
 
-  // Rebuild the key in the active skin — called once at startup and whenever the skin changes (M34).
+  /** Rebuild the key in the active skin — called once at startup and whenever the skin changes (M34). */
   refresh(): void { this.build(); }
 
   private build(): void {
@@ -81,6 +82,7 @@ export class Legend {
       `<div style="margin-top:9px;color:#667;font-size:10px">L hide · H happenings · Esc menu</div>`;
   }
 
+  /** Show or hide the legend. */
   toggle(): void {
     this.visible = !this.visible;
     this.panel.style.display = this.visible ? 'block' : 'none';

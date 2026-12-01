@@ -27,11 +27,17 @@ function personInfo(world: World, id: EntityId): { name: string; dead: boolean; 
   return null;
 }
 
+/** The Family tree (hotkey T): the inspected person's lineage across four generations, the dead included. */
 export class FamilyDashboard extends ModalPanel {
   private readonly tree: HTMLDivElement;
   private world: World | null = null;
   private rootId: EntityId | null = null;
 
+  /**
+   * Build the tree; a click on a relative selects them.
+   *
+   * @param onSelect - Called with the relative clicked.
+   */
   constructor(private readonly onSelect: (e: EntityId) => void) {
     super('Family', '560px');
     this.tree = document.createElement('div');
@@ -46,6 +52,12 @@ export class FamilyDashboard extends ModalPanel {
     this.body.append(this.tree);
   }
 
+  /**
+   * Open the tree on the selected person, or close it.
+   *
+   * @param world - The world.
+   * @param selected - The person to root the tree at, if any.
+   */
   toggle(world: World, selected: EntityId | null): void {
     this.world = world;
     if (this.visible) { this.hide(); return; }
@@ -54,9 +66,23 @@ export class FamilyDashboard extends ModalPanel {
     this.render();
   }
 
+  /**
+   * Re-render the tree if it is open.
+   *
+   * @param world - The world.
+   */
   refresh(world: World): void { this.world = world; if (this.visible) this.render(); }
-  /** Master-tab API: set the focus person (from the inspector) and render. */
+  /**
+   * Master-tab API: set the focus person (from the inspector) and render.
+   *
+   * @param id - The person, or null for none.
+   */
   setSelected(id: EntityId | null): void { this.rootId = id; }
+  /**
+   * Render the tree from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.world = world; this.render(); }
 
   private chip(id: EntityId, highlight: boolean): string {

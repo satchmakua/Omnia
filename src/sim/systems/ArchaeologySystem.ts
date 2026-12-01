@@ -37,6 +37,12 @@ function freeTile(map: TileMapData, occupied: Set<number>): { x: number; y: numb
   return null;
 }
 
+/**
+ * Raise ruins for fallen clans and cairns for lost relics, and let wanderers discover them.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runArchaeologySystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

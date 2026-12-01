@@ -13,6 +13,12 @@ import { emitEvent } from '../../history/eventlog.ts';
 
 const TOOLS_BONUS = 0.12;   // each `tools` tech (firecraft/toolmaking/masonry) lifts gather yield (M25)
 
+/**
+ * Let working gatherers deplete the resource node they stand on.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runGatherSystem(world: World, cfg: SimConfig): void {
   const gatherPerTick = cfg.gatherPerDay / cfg.ticksPerDay;
   const orgStore = getOrgStore(world);

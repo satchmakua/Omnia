@@ -12,6 +12,12 @@ import type { ChronicleData } from '../../history/chronicle.ts';
 import { sampleStats } from '../../history/stats.ts';
 import type { WorldStatsData } from '../../history/stats.ts';
 
+/**
+ * On schedule, sample the town's statistics and compress the Chronicle.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runHistorySystem(world: World, cfg: SimConfig): void {
   const wsEnts = world.query(C_WORLDSTATS);
   if (wsEnts.length === 0) return;

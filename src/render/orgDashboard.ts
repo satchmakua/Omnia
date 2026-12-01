@@ -10,9 +10,15 @@ import { ModalPanel, SECTION } from './modalPanel.ts';
 // Tech-tier → era label (M17), so the Clans view reads a clan's level of advancement.
 const ERA_NAMES = ['Tribal Age', 'Tribal Age', 'Bronze Age', 'Iron Age', 'Medieval Age', 'Industrial Age', 'Modern Age', 'Sci-Fi Age'];
 
+/** The Clans lens (hotkey K): each clan's colour, government, values and how it has split. */
 export class OrgDashboard extends ModalPanel {
   constructor() { super('Clans', '560px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

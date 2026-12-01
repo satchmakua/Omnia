@@ -21,8 +21,19 @@ function pickWeighted(rng: RNG, entries: SpawnTableEntry[]): SpawnTableEntry {
   return entries[entries.length - 1];
 }
 
+/** How many plants, animals and resources world generation placed. */
 export interface PopulateResult { flora: number; fauna: number; resources: number; }
 
+/**
+ * Place the starting flora, fauna and resources on each biome's tiles, within the configured caps.
+ *
+ * @param world - The world.
+ * @param rng - The seeded random source.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ * @param map - The tile map.
+ * @returns How many of each were placed.
+ */
 export function populateWorld(
   world: World, rng: RNG, cfg: SimConfig, content: Content, map: TileMapData,
 ): PopulateResult {

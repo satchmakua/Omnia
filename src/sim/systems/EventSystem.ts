@@ -17,6 +17,14 @@ import type { Content } from '../../content/loader.ts';
 import { fireWorldEvent } from '../../event/effects.ts';
 import { getStoryteller, updateDirector, eventChanceMultiplier } from '../../event/director.ts';
 
+/**
+ * Roll each authored world event once a day, and fire those that pass their guards.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param content - The loaded content.
+ */
 export function runEventSystem(world: World, cfg: SimConfig, rng: RNG, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

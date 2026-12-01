@@ -16,25 +16,50 @@ import { itemCount } from './inventory.ts';
 
 const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 
+/**
+ * Create the goods market, each good priced at its base value.
+ *
+ * @param content - The loaded content.
+ * @returns The market.
+ */
 export function createGoodsMarket(content: Content): GoodsMarket {
   const prices: Record<string, number> = {};
   for (const g of content.goods.all()) prices[g.id] = g.value;
   return { prices, avgSupply: {}, supply: {}, demandIndex: 1 };
 }
 
+/**
+ * The world's goods market, if it has one.
+ *
+ * @param world - The world.
+ * @returns The market, or undefined.
+ */
 export function getGoodsMarket(world: World): GoodsMarket | undefined {
   const ents = world.query(C_GOODSMARKET);
   return ents.length ? world.getComponent<GoodsMarket>(ents[0], C_GOODSMARKET) : undefined;
 }
 
-// The current market price of a good (falls back to its listed base value if the market is absent —
-// older saves / minimal test worlds — so the TradeSystem always has a price).
+/**
+ * The current market price of a good (falls back to its listed base value if the market is absent —
+ * older saves / minimal test worlds — so the TradeSystem always has a price).
+ *
+ * @param market - The goods market; undefined if there is none.
+ * @param id - The good's id.
+ * @param base - The good's base value.
+ * @returns The price.
+ */
 export function goodsPriceOf(market: GoodsMarket | undefined, id: string, base: number): number {
   return market?.prices[id] ?? base;
 }
 
-// Total quantity of each good held across the town right now — the day's supply (the TradeSystem
-// empties bags daily, so what's held at the market tick ≈ what was produced today).
+/**
+ * Total quantity of each good held across the town right now — the day's supply (the TradeSystem
+ * empties bags daily, so what's held at the market tick ≈ what was produced today).
+ *
+ * @param world - The world.
+ * @param content - The loaded content.
+ * @returns Each good's supply, by id.
+ */
 export function measureGoodsSupply(world: World, content: Content): Record<string, number> {
   const supply: Record<string, number> = {};
   for (const g of content.goods.all()) supply[g.id] = 0;
@@ -48,10 +73,17 @@ export function measureGoodsSupply(world: World, content: Content): Record<strin
   return supply;
 }
 
-// Ease every good's price toward its clearing target. The target = base × (avgSupply / supply), so a
-// good made more than its own norm cheapens and one made less dears; clamped to a band around the base
-// so income stays bounded, eased so it drifts rather than jumps. `avgSupply` warms to the first reading
-// (first-day price = base) then tracks supply slowly. Pure; mutates the passed market.
+/**
+ * Ease every good's price toward its clearing target. The target = base × (avgSupply / supply), so a
+ * good made more than its own norm cheapens and one made less dears; clamped to a band around the base
+ * so income stays bounded, eased so it drifts rather than jumps. `avgSupply` warms to the first reading
+ * (first-day price = base) then tracks supply slowly. Pure; mutates the passed market.
+ *
+ * @param market - The goods market; updated in place.
+ * @param supply - Today's supply of each good.
+ * @param content - The loaded content.
+ * @param cfg - The simulation's settings: the EMA rate, the band and the easing.
+ */
 export function updateGoodsPrices(market: GoodsMarket, supply: Record<string, number>, content: Content, cfg: SimConfig): void {
   const a = cfg.goodsSupplyEmaRate;
   let ratioSum = 0, n = 0;
@@ -75,13 +107,19 @@ export function updateGoodsPrices(market: GoodsMarket, supply: Record<string, nu
   market.demandIndex = n > 0 ? ratioSum / n : 1;
 }
 
-// The non-food TRADE profession whose own goods are currently dearest — the one a new business should
-// open in (M36 s3 demand-directed founding). Builds each tradeable profession's output goods from the
-// recipe registry and scores it by the highest price÷base over those goods (the goods market's price,
-// falling back to base when there's no market). Only NON-SPECIAL crafts qualify: food producers, healer
-// houses (tends), and the rare aptitude mage are excluded — they aren't demand-founded. Professions with
-// no recipe (merchant/artisan) have no good to price, so they're never returned. Pure & deterministic
-// (sorted iteration, ties broken by professionId); no RNG. Returns null if no eligible trade exists.
+/**
+ * The non-food TRADE profession whose own goods are currently dearest — the one a new business should
+ * open in (M36 s3 demand-directed founding). Builds each tradeable profession's output goods from the
+ * recipe registry and scores it by the highest price÷base over those goods (the goods market's price,
+ * falling back to base when there's no market). Only NON-SPECIAL crafts qualify: food producers, healer
+ * houses (tends), and the rare aptitude mage are excluded — they aren't demand-founded. Professions with
+ * no recipe (merchant/artisan) have no good to price, so they're never returned. Pure & deterministic
+ * (sorted iteration, ties broken by professionId); no RNG. Returns null if no eligible trade exists.
+ *
+ * @param world - The world.
+ * @param content - The loaded content.
+ * @returns The profession and its price-to-base ratio, or null.
+ */
 export function scarcestTradeProfession(world: World, content: Content): { professionId: string; ratio: number } | null {
   const market = getGoodsMarket(world);
   const profs = new Map(content.professions.all().map(p => [p.id, p]));

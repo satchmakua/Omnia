@@ -9,6 +9,12 @@ import type { Memory, Clock } from '../components.ts';
 import type { SimConfig } from '../config.ts';
 import { consolidateMemory } from '../../ai/consolidation.ts';
 
+/**
+ * On each agent's schedule, roll their overgrown working memory into episodic summaries.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runMemorySystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   const tick = clockEnts.length ? world.getComponent<Clock>(clockEnts[0], C_CLOCK)!.tick : 0;

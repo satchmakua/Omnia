@@ -18,6 +18,13 @@ import type { ChronicleData } from '../../history/chronicle.ts';
 import { emitEvent } from '../../history/eventlog.ts';
 import { remember } from '../../ai/memory.ts';
 
+/**
+ * Apply illness, recovery, ageing and death.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runHealthSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const tpy = ticksPerYear(cfg);
   const illnessChance = cfg.illnessChancePerDay / cfg.ticksPerDay;
