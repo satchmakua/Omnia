@@ -15,6 +15,7 @@ const MARGIN = 28;
 const COL_W = 30;     // horizontal pitch between souls in a row
 const GEN_H = 66;     // vertical pitch between generations
 
+/** The Family Forest view: the whole town's pedigree as a pan-and-zoom SVG, the living among the buried. */
 export class FamilyForestView {
   readonly el = document.createElement('div');
   private readonly controls = document.createElement('div');
@@ -37,6 +38,11 @@ export class FamilyForestView {
   private clan: string | null = null;
   private focusId: EntityId | null = null;
 
+  /**
+   * Build the view and its controls.
+   *
+   * @param focusOn - Called with the soul to focus on when one is clicked.
+   */
   constructor(private readonly focusOn: (e: EntityId) => void) {
     this.buildControls();
     Object.assign(this.info.style, { color: '#9ab', fontSize: '12px', lineHeight: '1.5', margin: '6px 0 8px', minHeight: '20px' } as Partial<CSSStyleDeclaration>);
@@ -112,6 +118,12 @@ export class FamilyForestView {
     if (svg) { svg.setAttribute('width', String(this.natW * this.zoom)); svg.setAttribute('height', String(this.natH * this.zoom)); }
   }
 
+  /**
+   * Rebuild the forest from the world and draw it.
+   *
+   * @param world - The world.
+   * @param cfg - The simulation's settings, for the calendar.
+   */
   render(world: World, cfg: SimConfig = defaultConfig): void {
     this.forest = buildForest(world, cfg);
     this.natW = MARGIN * 2 + Math.max(0, this.forest.width - 1) * COL_W;

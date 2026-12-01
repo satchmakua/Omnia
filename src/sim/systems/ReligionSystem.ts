@@ -32,6 +32,13 @@ function coinDeity(world: World, store: { created: number }, member: EntityId, k
   return cap(lang ? word(lang, key) : `God${store.created}`);
 }
 
+/**
+ * Let faiths with no followers fall extinct, and large, loose ones split into sects.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runReligionSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const store = getReligionStore(world);
   if (!store) return;

@@ -7,11 +7,17 @@ import type { Agent, SpeciesComp, Job, Wallet, Lineage } from '../sim/components
 import { ageInYears, defaultConfig } from '../sim/config.ts';
 import { ModalPanel } from './modalPanel.ts';
 
+/** The Directory (hotkey F): a searchable roster of every soul; a click inspects one and jumps the camera. */
 export class DirectoryDashboard extends ModalPanel {
   private readonly input: HTMLInputElement;
   private readonly list: HTMLDivElement;
   private world: World | null = null;
 
+  /**
+   * Build the search box and the list.
+   *
+   * @param onSelect - Called with the soul a row is clicked for.
+   */
   constructor(private readonly onSelect: (e: EntityId) => void) {
     super('Directory', '520px');
 
@@ -33,6 +39,11 @@ export class DirectoryDashboard extends ModalPanel {
     this.body.append(this.input, this.list);
   }
 
+  /**
+   * Open the directory (focusing the search) or close it.
+   *
+   * @param world - The world.
+   */
   toggle(world: World): void {
     this.world = world;
     if (this.visible) { this.hide(); return; }
@@ -41,9 +52,19 @@ export class DirectoryDashboard extends ModalPanel {
     this.input.focus();
   }
 
+  /**
+   * Re-render the list if the directory is open.
+   *
+   * @param world - The world.
+   */
   refresh(world: World): void { this.world = world; if (this.visible) this.renderList(); }
-  /** Master-tab API: render unconditionally, and focus the search box when shown. */
+  /**
+   * Master-tab API: render unconditionally, and focus the search box when shown.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.world = world; this.renderList(); }
+  /** Put the cursor in the search box. */
   focusSearch(): void { this.input.focus(); }
 
   private renderList(): void {

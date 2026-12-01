@@ -5,12 +5,19 @@ import type { Needs, Magic } from '../sim/components.ts';
 // The unified capability engine: invoke → prerequisites → cost → effect
 // (MAGIC_AND_TECHNOLOGY.md). One code path serves both traditions — technology
 // and magic differ only in their data (aptitude gate, mana vs energy cost).
+/** What a capability is invoked with: the acting agent's needs and, for a mage, its magic. */
 export interface InvokeContext {
   needs?: Needs;   // the acting agent's needs (effects/energy cost read this)
   magic?: Magic;   // present iff the agent has magic aptitude (mana cost reads this)
 }
 
-// Can this agent satisfy the capability's prerequisites and pay its cost right now?
+/**
+ * Can this agent satisfy the capability's prerequisites and pay its cost right now?
+ *
+ * @param cap - The capability.
+ * @param ctx - The acting agent's needs and magic.
+ * @returns Whether it can be invoked.
+ */
 export function canInvoke(cap: Capability, ctx: InvokeContext): boolean {
   if (cap.prerequisites.aptitude && !ctx.magic) return false;            // gate: aptitude
   if (cap.cost.mana > 0 && (!ctx.magic || ctx.magic.mana < cap.cost.mana)) return false;
@@ -23,6 +30,11 @@ export function canInvoke(cap: Capability, ctx: InvokeContext): boolean {
  * then applies every effect tag. Returns false (changing nothing) if the agent
  * can't meet the prerequisites or afford it. `powerOverride` lets a caller scale
  * the effect (e.g. a forage bite limited by available flora).
+ *
+ * @param cap - The capability.
+ * @param ctx - The acting agent's needs and magic.
+ * @param powerOverride - The effect's power, in place of the capability's own.
+ * @returns Whether it was invoked.
  */
 export function invokeCapability(
   cap: Capability,

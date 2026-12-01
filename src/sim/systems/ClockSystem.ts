@@ -4,6 +4,13 @@ import type { Clock } from '../components.ts';
 import type { EntityId } from '../ecs.ts';
 import type { SimConfig } from '../config.ts';
 
+/**
+ * Advance the world clock by one tick.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param clockEntity - The clock's entity.
+ */
 export function runClockSystem(world: World, cfg: SimConfig, clockEntity: EntityId): void {
   const clock = world.getComponent<Clock>(clockEntity, C_CLOCK)!;
   clock.tick += 1;

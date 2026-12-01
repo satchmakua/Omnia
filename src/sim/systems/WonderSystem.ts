@@ -18,6 +18,11 @@ import { chronicleAdd } from '../../history/chronicle.ts';
 import type { ChronicleData } from '../../history/chronicle.ts';
 import { depictableScene } from '../../history/depiction.ts';
 
+/**
+ * Create an empty wonders store.
+ *
+ * @returns The store.
+ */
 export function createWonders(): WondersData {
   return { progress: {}, built: {} };
 }
@@ -44,6 +49,13 @@ function freeTile(world: World, map: TileMapData): { x: number; y: number } | nu
   return null;
 }
 
+/**
+ * Begin the next wonder the town's tech allows, or pour the day's effort into the current one.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runWonderSystem(world: World, cfg: SimConfig, content: Content): void {
   const ents = world.query(C_WONDERS);
   if (!ents.length) return;

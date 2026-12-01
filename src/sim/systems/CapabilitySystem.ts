@@ -10,6 +10,13 @@ import type { Content } from '../../content/loader.ts';
 import { invokeCapability } from '../../capability/invoke.ts';
 import { emitEvent } from '../../history/eventlog.ts';
 
+/**
+ * Regenerate the gifted's mana, and let them cast to meet their own needs.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runCapabilitySystem(world: World, cfg: SimConfig, content: Content): void {
   const conjureMeal = content.capabilities.get('conjure_meal');
   const mendVigor   = content.capabilities.get('mend_vigor');

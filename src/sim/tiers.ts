@@ -14,20 +14,40 @@
 import type { World, EntityId } from './ecs.ts';
 import { C_AGENT, C_FAUNA, C_FLORA, C_RESOURCE } from './components.ts';
 
+/** Which kind of brain an entity has: a sapient soul, an animal's instinct, or none. */
 export type BrainTier = 'sapient' | 'fauna' | 'none';
 
+/**
+ * The brain tier of an entity.
+ *
+ * @param world - The world.
+ * @param e - The entity.
+ * @returns The tier.
+ */
 export function brainTier(world: World, e: EntityId): BrainTier {
   if (world.hasComponent(e, C_AGENT)) return 'sapient';
   if (world.hasComponent(e, C_FAUNA)) return 'fauna';
   return 'none'; // flora, resources, singletons
 }
 
-// True only for entities the LLM "soul" may ever attach to.
+/**
+ * True only for entities the LLM "soul" may ever attach to.
+ *
+ * @param world - The world.
+ * @param e - The entity.
+ * @returns Whether it is sapient.
+ */
 export function isSapient(world: World, e: EntityId): boolean {
   return world.hasComponent(e, C_AGENT);
 }
 
-// Sanity guard usable in tests: no entity carries two brain tiers at once.
+/**
+ * Sanity guard usable in tests: no entity carries two brain tiers at once.
+ *
+ * @param world - The world.
+ * @param e - The entity.
+ * @returns Whether it has at most one tier.
+ */
 export function hasSingleTier(world: World, e: EntityId): boolean {
   const n = (world.hasComponent(e, C_AGENT) ? 1 : 0)
           + (world.hasComponent(e, C_FAUNA) ? 1 : 0)

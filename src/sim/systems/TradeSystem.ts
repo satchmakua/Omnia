@@ -17,6 +17,13 @@ import { earn } from '../economy.ts';
 
 const SELL_RATE = 0.5;   // crafters realise half a good's listed value at sale (friction/margin)
 
+/**
+ * Let agents sell the crafted goods in their bags at the market price.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runTradeSystem(world: World, cfg: SimConfig, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

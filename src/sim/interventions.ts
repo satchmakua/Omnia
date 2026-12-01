@@ -12,6 +12,11 @@ import type { RNG } from './rng.ts';
 import type { Content } from '../content/loader.ts';
 import { POWER_EFFECTS } from './powers.ts';
 
+/**
+ * Create an empty interventions log.
+ *
+ * @returns The log.
+ */
 export function createInterventions(): InterventionsData {
   return { log: [] };
 }
@@ -26,6 +31,12 @@ function tickOf(world: World): number {
  * run reproduces it exactly. `kind` is a power id (content/powers/*.yaml). Returns the queued
  * intervention (or null if there's no log singleton). Gating on "is god mode on?" is the caller's
  * job (the UI) — the sim just applies what's logged.
+ *
+ * @param world - The world.
+ * @param kind - The power's id.
+ * @param target - The soul it targets, or null for a town-wide power.
+ * @param amount - Its magnitude; undefined for the power's default.
+ * @returns The intervention, or null.
  */
 export function enqueueIntervention(
   world: World, kind: string, target: EntityId | null, amount?: number,
@@ -42,6 +53,12 @@ export function enqueueIntervention(
  * Apply one intervention: look the power up in the content roster, dispatch to its code-side effect.
  * Deterministic — effects draw only from the seeded `rng` (most draw none) → replay-safe. An unknown
  * power id is ignored (forward-compatible with older/newer rosters).
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param iv - The intervention.
+ * @param content - The loaded content.
+ * @param rng - The seeded random source.
  */
 export function applyIntervention(
   world: World, cfg: SimConfig, iv: Intervention, content: Content, rng: RNG,

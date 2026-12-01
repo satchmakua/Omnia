@@ -10,6 +10,12 @@ import type { SimConfig } from '../config.ts';
 import { ageInYears } from '../config.ts';
 import { earn, spend } from '../economy.ts';
 
+/**
+ * Let homeless adults rent a landlord's spare home for a daily rent.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runRentSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

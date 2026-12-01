@@ -24,6 +24,12 @@ const MIN_SKILL = 3;        // only a master's work becomes legend
 const MAX_ARTIFACTS = 40;
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * Name and enshrine masterworks as artifacts, and lose or pass them on when their bearers die.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runArtifactSystem(world: World, cfg: SimConfig): void {
   const ents = world.query(C_ARTIFACTS);
   if (!ents.length) return;

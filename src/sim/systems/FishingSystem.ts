@@ -14,6 +14,12 @@ const CATCH_PER_FISHER = 2;   // fish one fisher can land in a day (in stocked w
 const PROVISION_PER_FISH = 1; // rations one caught fish feeds (so a staffed fishery ≈ a farm)
 const REACH = 5;              // how far from the dock the nets reach
 
+/**
+ * Let each coastal fishery net fish from the water around it.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runFishingSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

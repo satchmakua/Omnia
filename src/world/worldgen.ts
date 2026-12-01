@@ -27,6 +27,18 @@ function pickWeightedIdx(rng: RNG, choices: number[], weights: number[], total: 
   return choices[choices.length - 1]; // float-safety fallback
 }
 
+/**
+ * Generate the tile map: a Voronoi of land biomes from seed points, then a heightmap that sinks the
+ * low ground into sea (see the module comment).
+ *
+ * @param rng - The seeded random source.
+ * @param width - The map's width.
+ * @param height - The map's height.
+ * @param biomeRegistry - The biomes.
+ * @param seedCount - How many Voronoi seed points to place.
+ * @returns The tile map.
+ * @throws Error if there are no biomes.
+ */
 export function generateTileMap(
   rng: RNG,
   width: number,

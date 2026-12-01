@@ -37,6 +37,12 @@ function findHomeSite(
   return null;
 }
 
+/**
+ * Let settled adults build and own homes from their savings.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runBuildSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

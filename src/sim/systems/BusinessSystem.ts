@@ -25,6 +25,14 @@ import { emitEvent } from '../../history/eventlog.ts';
 // houses (tends) and the rare aptitude mage (requiresAptitude) are protected — never folded or founded.
 const isTrade = (b: Business): boolean => !b.producesFood && !b.tends && !b.requiresAptitude;
 
+/**
+ * Charge businesses their daily cost, fold those that can't keep up, and open new ones where demand is.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ * @param content - The loaded content.
+ */
 export function runBusinessSystem(world: World, cfg: SimConfig, rng: RNG, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

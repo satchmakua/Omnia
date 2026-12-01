@@ -14,11 +14,27 @@ import { ModalPanel, SECTION } from './modalPanel.ts';
 
 const SAMPLE_KEY = 'avatar';  // a fixed key — every tongue names "the same person", so drift shows
 
+/** The Lineages lens (hotkey G): the family trees of tongues and cultures, living and lost, with sample names. */
 export class LineagesDashboard extends ModalPanel {
   constructor() { super('Lineages of tongues & cultures', '600px'); }
 
+  /**
+   * Open the lens (rendering it) or close it.
+   *
+   * @param world - The world.
+   */
   toggle(world: World): void { if (this.visible) this.hide(); else { this.reveal(); this.render(world); } }
+  /**
+   * Re-render the lens if it is open.
+   *
+   * @param world - The world.
+   */
   refresh(world: World): void { if (this.visible) this.render(world); }
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

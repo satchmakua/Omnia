@@ -5,6 +5,7 @@
 // and the ordinary ones dissolve into a tally. Bounded by construction. Stored as
 // a singleton component so the sim owns it.
 
+/** One notable event in the Chronicle. */
 export interface ChronicleEntry {
   tick: number;        // sim tick the event was recorded (0 = pre-history/backstory)
   importance: number;  // 0..1; only notable events belong here
@@ -12,7 +13,7 @@ export interface ChronicleEntry {
   kind?: string;       // 'founding' | 'birth' | 'death' | 'marriage' | … (for era tallies)
 }
 
-// A compressed age: many old entries downsampled to one legend line.
+/** A compressed age: many old entries downsampled to one legend line. */
 export interface ChronicleEra {
   fromTick: number;
   toTick: number;
@@ -20,24 +21,42 @@ export interface ChronicleEra {
   importance: number;  // max importance folded in (keeps notable ages sharp through merges)
 }
 
+/** The Chronicle: recent entries in detail, and older ages compressed into eras. */
 export interface ChronicleData {
   entries: ChronicleEntry[];
   eras: ChronicleEra[];
 }
 
+/**
+ * Create an empty Chronicle.
+ *
+ * @returns The Chronicle.
+ */
 export function createChronicle(): ChronicleData {
   return { entries: [], eras: [] };
 }
 
-// Record a notable event. Below-threshold events are dropped (the Chronicle is for
-// legends, not the daily ticker — that's the EventLog). Default keeps everything,
-// so unit tests and callers that pre-filter are unaffected.
+/**
+ * Record a notable event. Below-threshold events are dropped (the Chronicle is for
+ * legends, not the daily ticker — that's the EventLog). Default keeps everything,
+ * so unit tests and callers that pre-filter are unaffected.
+ *
+ * @param c - The Chronicle.
+ * @param entry - The event.
+ * @param minImportance - The least importance an entry needs to be kept.
+ */
 export function chronicleAdd(c: ChronicleData, entry: ChronicleEntry, minImportance = -Infinity): void {
   if (entry.importance < minImportance) return;
   c.entries.push(entry);
 }
 
-// Most recent first.
+/**
+ * Most recent first.
+ *
+ * @param c - The Chronicle.
+ * @param n - How many entries.
+ * @returns The entries.
+ */
 export function chronicleRecent(c: ChronicleData, n: number): ChronicleEntry[] {
   return c.entries.slice(-n).reverse();
 }
@@ -48,8 +67,14 @@ function pluralKind(kind: string, n: number): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
-// Compress a block of old entries into one era: the most significant events keep
-// their words; the ordinary ones dissolve into a tally by kind.
+/**
+ * Compress a block of old entries into one era: the most significant events keep
+ * their words; the ordinary ones dissolve into a tally by kind.
+ *
+ * @param block - The entries to compress, oldest first.
+ * @param legendImportance - The importance at which an entry keeps its words.
+ * @returns The era.
+ */
 export function summarizeEra(block: ChronicleEntry[], legendImportance: number): ChronicleEra {
   const legends = block.filter(e => e.importance >= legendImportance).map(e => e.text);
   const ordinary = block.filter(e => e.importance < legendImportance);
@@ -84,9 +109,18 @@ function mergeEras(a: ChronicleEra, b: ChronicleEra): ChronicleEra {
   };
 }
 
-// One tiering pass: if the detailed log has overgrown, roll its oldest entries down
-// into an era and bound the era list by merging the oldest. Pure; returns whether
-// anything changed. Mirrors agent-memory consolidation.
+/**
+ * One tiering pass: if the detailed log has overgrown, roll its oldest entries down
+ * into an era and bound the era list by merging the oldest. Pure; returns whether
+ * anything changed. Mirrors agent-memory consolidation.
+ *
+ * @param c - The Chronicle; changed in place.
+ * @param recentCap - How many detailed entries may accumulate before a rollup.
+ * @param retain - How many of the newest entries a rollup keeps in detail.
+ * @param legendImportance - The importance at which an entry keeps its words in its era.
+ * @param maxEras - The most eras kept before the oldest merge.
+ * @returns Whether anything changed.
+ */
 export function consolidateChronicle(
   c: ChronicleData, recentCap: number, retain: number, legendImportance: number, maxEras: number,
 ): boolean {

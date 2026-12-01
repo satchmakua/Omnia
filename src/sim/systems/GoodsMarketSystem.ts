@@ -8,6 +8,13 @@ import type { SimConfig } from '../config.ts';
 import type { Content } from '../../content/loader.ts';
 import { getGoodsMarket, measureGoodsSupply, updateGoodsPrices } from '../goodsMarket.ts';
 
+/**
+ * Ease each crafted good's price toward its clearing level, before the day's trade.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runGoodsMarketSystem(world: World, cfg: SimConfig, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

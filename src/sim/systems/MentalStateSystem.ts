@@ -48,6 +48,12 @@ const FEED: Record<MentalState, (name: string) => string> = {
   elation: (n) => `${n} is overjoyed, and celebrates.`,
 };
 
+/**
+ * Crack agents whose mood bottoms out into a mental break, and let breaks run their course.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runMentalStateSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

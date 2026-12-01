@@ -13,6 +13,18 @@ import { emitEvent } from '../history/eventlog.ts';
 import { chronicleAdd } from '../history/chronicle.ts';
 import type { ChronicleData } from '../history/chronicle.ts';
 
+/**
+ * Mark dead cultures and tongues extinct, and prune the oldest dead side-branches past the cap.
+ *
+ * See the module comment for the rules.
+ *
+ * @param world - The world.
+ * @param cstore - The culture store.
+ * @param lstore - The language store.
+ * @param cfg - The simulation's settings, the caps among them.
+ * @param tick - The current tick.
+ * @param chronicle - The chronicle, to record extinctions in; undefined for none.
+ */
 export function compressLineages(
   world: World, cstore: CultureStoreData, lstore: LanguageStoreData,
   cfg: SimConfig, tick: number, chronicle: ChronicleData | undefined,

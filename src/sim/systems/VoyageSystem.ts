@@ -21,6 +21,13 @@ const VOYAGE_PROFIT = 18;       // gold a merchant brings home from a successful
 const ISLAND_TRADE_GAIN = 6;    // gold each island household gains from the trade
 const TRADE_RUN_CHANCE = 0.08;  // daily chance of a fresh trade run once the route is known
 
+/**
+ * Send merchants across the sea to the island, and settle their trade and first contact on arrival.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runVoyageSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

@@ -23,6 +23,7 @@ const glyphOf = (p: Power): string => GLYPH[p.effect] ?? '✷';
 
 interface ButtonRef { power: Power; el: HTMLDivElement; stateEl: HTMLSpanElement; }
 
+/** The God-Mode panel: wield the content's powers on a soul or the whole town, paid for in favour. */
 export class GodPanel {
   private readonly panel: HTMLDivElement;
   private readonly favourEl: HTMLDivElement;
@@ -41,6 +42,13 @@ export class GodPanel {
   private tick = 0;
   private active = false;
 
+  /**
+   * Build the panel and a button for each power.
+   *
+   * @param powers - The powers to offer.
+   * @param ticksPerDay - The calendar's ticks per day, for favour's regrowth.
+   * @param onCast - Called with a power and its target (null for a town-wide power).
+   */
   constructor(powers: Power[], ticksPerDay: number, onCast: (power: Power, target: EntityId | null) => void) {
     this.ticksPerDay = ticksPerDay;
     this.onCast = onCast;
@@ -100,18 +108,35 @@ export class GodPanel {
   }
 
   // ── visibility ────────────────────────────────────────────────────────────────
+  /**
+   * Show or hide the panel; hiding it disarms any armed power.
+   *
+   * @param on - Whether god mode is on.
+   */
   setActive(on: boolean): void {
     this.active = on;
     this.panel.style.display = on ? 'block' : 'none';
     if (!on) this.armedId = null;
   }
+  /**
+   * Whether god mode is on.
+   *
+   * @returns Whether it is.
+   */
   get isActive(): boolean { return this.active; }
+  /**
+   * The targeted power waiting for a soul to be clicked, if any.
+   *
+   * @returns The power, or null.
+   */
   get armed(): Power | null {
     return this.armedId ? this.buttons.find(b => b.power.id === this.armedId)?.power ?? null : null;
   }
 
-  // Reset all UI state for a fresh world (new sim / load). Favour, cooldowns and the log are not
-  // saved — a new world starts the god at full favour.
+  /**
+   * Reset all UI state for a fresh world (new sim / load). Favour, cooldowns and the log are not
+   * saved — a new world starts the god at full favour.
+   */
   reset(): void {
     this.favour = MAX_FAVOUR;
     this.cooldownUntil = {};
@@ -122,6 +147,11 @@ export class GodPanel {
   }
 
   // ── per-frame refresh: regen favour from the clock, update button states ────────
+  /**
+   * Regrow favour by the sim-days elapsed and refresh the buttons.
+   *
+   * @param world - The world.
+   */
   update(world: World): void {
     if (!this.active) return;
     const ce = world.query(C_CLOCK);
@@ -148,7 +178,13 @@ export class GodPanel {
     }
   }
 
-  /** The player clicked a map entity while a targeted power was armed. Apply it if it's a soul. */
+  /**
+   * The player clicked a map entity while a targeted power was armed. Apply it if it's a soul.
+   *
+   * @param target - The entity clicked.
+   * @param world - The world.
+   * @returns Whether the power was applied.
+   */
   castAt(target: EntityId, world: World): boolean {
     const power = this.armed;
     if (!power || power.target !== 'agent') return false;
@@ -160,6 +196,7 @@ export class GodPanel {
     return true;
   }
 
+  /** Disarm the armed power, if any. */
   cancelArm(): void { if (this.armedId) { this.armedId = null; this.render(); } }
 
   private canApply(power: Power): boolean {

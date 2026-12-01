@@ -1,3 +1,4 @@
+/** Every tunable of the simulation: the world's size and calendar, rates, caps and thresholds. */
 export interface SimConfig {
   gridWidth: number;
   gridHeight: number;
@@ -228,6 +229,12 @@ export interface SimConfig {
   aiTimeoutMs: number;                 // per-call timeout before falling back to the deterministic stub
 }
 
+/**
+ * How many ticks a year has.
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The ticks.
+ */
 export function ticksPerYear(cfg: SimConfig): number {
   return cfg.ticksPerDay * cfg.daysPerYear;
 }
@@ -238,38 +245,86 @@ export function ticksPerYear(cfg: SimConfig): number {
 // counts (initialPopulation, maxPopulation) are deliberately NOT scaled here; large
 // populations wait for the LOD + uncap slices.
 const BASE_GRID_AREA = 64 * 64;
+/**
+ * How much bigger the map is than the 64×64 base, by area.
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The scale, 1 at the base size.
+ */
 export function areaScale(cfg: SimConfig): number {
   return (cfg.gridWidth * cfg.gridHeight) / BASE_GRID_AREA;
 }
+/**
+ * The biome seed count for this map's size.
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The count, at least 1.
+ */
 export function scaledBiomeSeeds(cfg: SimConfig): number {
   return Math.max(1, Math.round(cfg.biomeSeedCount * areaScale(cfg)));
 }
+/**
+ * The flora cap for this map's size.
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The cap.
+ */
 export function scaledMaxFlora(cfg: SimConfig): number {
   return Math.round(cfg.maxFlora * areaScale(cfg));
 }
+/**
+ * The fauna cap for this map's size.
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The cap.
+ */
 export function scaledMaxFauna(cfg: SimConfig): number {
   return Math.round(cfg.maxFauna * areaScale(cfg));
 }
+/**
+ * The starting business count for this map's size.
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The count, at least 1.
+ */
 export function scaledBusinessCount(cfg: SimConfig): number {
   return Math.max(1, Math.round(cfg.businessCount * areaScale(cfg)));
 }
-// Folk carrying capacity scales with the land (M8): a bigger map holds more people,
-// rather than a flat magic number. Identity at 64×64. (A truly unbounded population
-// awaits the economy/housing limits of M11–M12; this is the land-area carrying cap.)
+/**
+ * Folk carrying capacity scales with the land (M8): a bigger map holds more people,
+ * rather than a flat magic number. Identity at 64×64. (A truly unbounded population
+ * awaits the economy/housing limits of M11–M12; this is the land-area carrying cap.)
+ *
+ * @param cfg - The simulation's settings.
+ * @returns The cap.
+ */
 export function scaledMaxPopulation(cfg: SimConfig): number {
   return Math.round(cfg.maxPopulation * areaScale(cfg));
 }
 
+/**
+ * An age in years.
+ *
+ * @param ticksAlive - The age, in ticks.
+ * @param cfg - The simulation's settings, for the calendar.
+ * @returns The age, in years.
+ */
 export function ageInYears(ticksAlive: number, cfg: SimConfig): number {
   return ticksAlive / ticksPerYear(cfg);
 }
 
 export const SEASON_NAMES = ['Spring', 'Summer', 'Autumn', 'Winter'] as const;
 
-// The display calendar derived from the tick count. The aging year (`ticksPerYear`)
-// is subdivided cosmetically into 4 seasons and 12 months for a legible, resetting
-// date — these labels are display-only and affect no simulation rate (rates use
-// `ticksPerDay`). `year` matches an agent's age-in-years, so the date and ages agree.
+/**
+ * The display calendar derived from the tick count. The aging year (`ticksPerYear`)
+ * is subdivided cosmetically into 4 seasons and 12 months for a legible, resetting
+ * date — these labels are display-only and affect no simulation rate (rates use
+ * `ticksPerDay`). `year` matches an agent's age-in-years, so the date and ages agree.
+ *
+ * @param tick - The tick.
+ * @param cfg - The simulation's settings.
+ * @returns The year, the season and the month.
+ */
 export function calendarOf(tick: number, cfg: SimConfig): { year: number; season: string; month: number } {
   const tpy = ticksPerYear(cfg);
   const within = ((tick % tpy) + tpy) % tpy;
@@ -280,9 +335,15 @@ export function calendarOf(tick: number, cfg: SimConfig): { year: number; season
   };
 }
 
-// The seasonal abundance multiplier at a given tick (M19): how lush the land is this
-// season, applied to plant growth (FloraSystem) and the foraged commons (the market).
-// One source of truth so ecology and the food economy breathe together.
+/**
+ * The seasonal abundance multiplier at a given tick (M19): how lush the land is this
+ * season, applied to plant growth (FloraSystem) and the foraged commons (the market).
+ * One source of truth so ecology and the food economy breathe together.
+ *
+ * @param tick - The tick.
+ * @param cfg - The simulation's settings, with each season's factor.
+ * @returns The multiplier.
+ */
 export function seasonGrowthFactor(tick: number, cfg: SimConfig): number {
   switch (calendarOf(tick, cfg).season) {
     case 'Spring': return cfg.seasonGrowthSpring;

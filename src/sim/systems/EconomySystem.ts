@@ -20,6 +20,12 @@ import { remember } from '../../ai/memory.ts';
 
 const INDUSTRY_BONUS = 0.06;   // each `industry` tech lifts town-wide business revenue (M25)
 
+/**
+ * Hire, pay wages, earn business revenue, and charge the daily cost of living.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runEconomySystem(world: World, cfg: SimConfig): void {
   const businesses = world.query(C_BUSINESS);
   // Industrial tech (engineering/machining/steam/electricity/fusion) is shared infrastructure —

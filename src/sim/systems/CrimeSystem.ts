@@ -41,6 +41,13 @@ function harden(al: Alignment, d: number): void {
   al.law = Math.max(-1, al.law - d * 0.5);
 }
 
+/**
+ * Let the wicked or desperate offend against a neighbour, and record their crimes.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runCrimeSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

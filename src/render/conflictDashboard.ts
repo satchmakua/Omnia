@@ -15,9 +15,15 @@ const VIOLENT = /slain|murder|battle|struck down|attacking/i;
 const TPY = ticksPerYear(defaultConfig);
 const yr = (tick: number) => Math.floor(tick / TPY);
 
+/** The Conflict lens (hotkey X): wars and their history, champions and outlaws, and how the dead died. */
 export class ConflictDashboard extends ModalPanel {
   constructor() { super('Conflict', '580px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

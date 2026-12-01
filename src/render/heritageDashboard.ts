@@ -15,6 +15,7 @@ import { FamilyForestView } from './familyForest.ts';
 const SECTION = 'color:#bcd4ff;text-transform:uppercase;font-size:11px;letter-spacing:1px;margin:14px 0 4px';
 const RULE = 'border-color:rgba(255,255,255,0.1);margin:14px 0';
 
+/** The Heritage lens (hotkey K): clans, the great bloodlines, the culture and tongue trees, and the Family Forest. */
 export class HeritageDashboard {
   private readonly el = document.createElement('div');
   private readonly normalEl = document.createElement('div');
@@ -27,6 +28,11 @@ export class HeritageDashboard {
   private forestMode = false;
   private world: World | null = null;
 
+  /**
+   * Build the lens and its Family Forest.
+   *
+   * @param focusOn - Called with the soul to focus on when the forest is clicked.
+   */
   constructor(focusOn: (e: EntityId) => void) {
     this.forest = new FamilyForestView(focusOn);
     const rule = () => { const h = document.createElement('hr'); h.style.cssText = RULE; return h; };
@@ -62,8 +68,18 @@ export class HeritageDashboard {
     if (on && this.world) this.forest.render(this.world);
   }
 
+  /**
+   * The lens's element, for the master panel to host.
+   *
+   * @returns The element.
+   */
   get content(): HTMLElement { return this.el; }
 
+  /**
+   * Render the lens from the current world, leaving an open forest as it is.
+   *
+   * @param world - The world.
+   */
   update(world: World): void {
     this.world = world;
     if (this.forestMode) return;   // keep the forest snapshot stable; don't reset zoom/pan each refresh

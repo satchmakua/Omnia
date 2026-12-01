@@ -31,6 +31,7 @@ const KIND_GLYPH: Record<EventKind, string> = {
   reflect: '☼', dialogue: '❝', dream: '☾', decide: '➜', culture: '◈', crime: '⚖', event: '✷', disaster: '⚠', paranormal: '✺',
 };
 
+/** The live activity feed pinned to the screen: the town's latest events as they happen. */
 export class EventFeed {
   private readonly panel: HTMLDivElement;
   private readonly body: HTMLDivElement;
@@ -63,6 +64,11 @@ export class EventFeed {
     this.panel.style.display = this.visible ? 'flex' : 'none';
   }
 
+  /**
+   * Show the latest events, redrawing only when they have changed.
+   *
+   * @param world - The world.
+   */
   render(world: World): void {
     const ents = world.query(C_EVENTLOG);
     const log = ents.length ? world.getComponent<EventLogData>(ents[0], C_EVENTLOG) : undefined;

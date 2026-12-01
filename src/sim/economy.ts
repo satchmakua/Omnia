@@ -4,11 +4,22 @@
 // a debt record").
 import type { Wallet } from './components.ts';
 
+/**
+ * An agent's gold less their debt.
+ *
+ * @param w - The wallet.
+ * @returns The net worth.
+ */
 export function netWorth(w: Wallet): number {
   return w.gold - w.debt;
 }
 
-// Add income, paying off debt first.
+/**
+ * Add income, paying off debt first.
+ *
+ * @param w - The wallet.
+ * @param amount - The income; nothing happens for 0 or less.
+ */
 export function earn(w: Wallet, amount: number): void {
   if (amount <= 0) return;
   if (w.debt > 0) {
@@ -19,7 +30,12 @@ export function earn(w: Wallet, amount: number): void {
   w.gold += amount;
 }
 
-// Spend; any shortfall is added to debt rather than going negative.
+/**
+ * Spend; any shortfall is added to debt rather than going negative.
+ *
+ * @param w - The wallet.
+ * @param amount - The cost; nothing happens for 0 or less.
+ */
 export function spend(w: Wallet, amount: number): void {
   if (amount <= 0) return;
   if (w.gold >= amount) {

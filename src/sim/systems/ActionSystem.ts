@@ -12,9 +12,14 @@ import type { AlignKey } from '../heredity.ts';
 const RESTED = 0.85;
 const REFRESHED = 0.85;   // leisure runs until fun climbs back to here
 
-// Utility action selection (every tick, pure code, no LLM). Priority: survival
-// (hunger/energy) → company (social) → leisure (fun) → a livelihood (adults work
-// toward their wealth goal) → wander. Children just live (and play) until of age.
+/**
+ * Utility action selection (every tick, pure code, no LLM). Priority: survival
+ * (hunger/energy) → company (social) → leisure (fun) → a livelihood (adults work
+ * toward their wealth goal) → wander. Children just live (and play) until of age.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runActionSystem(world: World, cfg: SimConfig): void {
   for (const entity of world.query(C_AGENT, C_NEEDS)) {
     const needs = world.getComponent<Needs>(entity, C_NEEDS)!;

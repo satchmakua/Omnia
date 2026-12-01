@@ -49,6 +49,13 @@ function fishRichness(map: TileMapData, x: number, y: number): number {
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
+/**
+ * Let fish swim and breed within the water, up to a cap set by its area.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runFishSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const mapEnts = world.query(C_TILEMAP);
   if (!mapEnts.length) return;
@@ -87,8 +94,15 @@ export function runFishSystem(world: World, cfg: SimConfig, rng: RNG): void {
   }
 }
 
-// Seed the initial shoals at world-gen: scatter fish across a fraction of the water tiles.
-// Deterministic (uses the seeded RNG); called once from createSimulation.
+/**
+ * Seed the initial shoals at world-gen: scatter fish across a fraction of the water tiles.
+ * Deterministic (uses the seeded RNG); called once from createSimulation.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param map - The tile map.
+ * @param rng - The seeded random source.
+ */
 export function seedFish(world: World, cfg: SimConfig, map: TileMapData, rng: RNG): void {
   const target = Math.floor(waterTileCount(map) * FISH_DENSITY * 0.5);   // start at half carrying capacity
   let placed = 0, attempts = 0;

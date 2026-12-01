@@ -10,8 +10,10 @@ import { rngChoice } from '../sim/rng.ts';
 import type { RNG } from '../sim/rng.ts';
 import { word } from './language.ts';
 
-// A live tongue: the authored shape plus descent (slice 4) + extinction (slice 5)
-// bookkeeping. A tongue no living culture speaks is kept as a compact descent record.
+/**
+ * A live tongue: the authored shape plus descent (slice 4) + extinction (slice 5)
+ * bookkeeping. A tongue no living culture speaks is kept as a compact descent record.
+ */
 export interface RuntimeLanguage extends Language {
   parent?: string;       // id of the tongue this split from
   foundedTick?: number;  // when this daughter tongue formed
@@ -19,6 +21,7 @@ export interface RuntimeLanguage extends Language {
   diedTick?: number;     // when it fell silent
 }
 
+/** Every tongue, by id, and how many sound changes have happened in all. */
 export interface LanguageStoreData {
   byId: Record<string, RuntimeLanguage>;
   soundChanges: number;   // cumulative count, for metrics / legibility
@@ -33,24 +36,51 @@ function cloneLanguage(l: Language): RuntimeLanguage {
   };
 }
 
+/**
+ * Seed the store from the authored languages, cloned so runtime change never touches the content.
+ *
+ * @param content - The loaded content.
+ * @returns The store.
+ */
 export function createLanguageStore(content: Content): LanguageStoreData {
   const byId: Record<string, RuntimeLanguage> = {};
   for (const l of content.languages.all()) byId[l.id] = cloneLanguage(l);
   return { byId, soundChanges: 0 };
 }
 
+/**
+ * The world's language store, if it has one.
+ *
+ * @param world - The world.
+ * @returns The store, or undefined.
+ */
 export function getLanguageStore(world: World): LanguageStoreData | undefined {
   const ents = world.query(C_LANGUAGESTORE);
   return ents.length ? world.getComponent<LanguageStoreData>(ents[0], C_LANGUAGESTORE) : undefined;
 }
 
+/**
+ * Look a tongue up by id.
+ *
+ * @param store - The language store.
+ * @param id - The tongue's id.
+ * @returns The tongue, or undefined.
+ */
 export function getLanguage(store: LanguageStoreData, id: string): RuntimeLanguage | undefined {
   return store.byId[id];
 }
 
-// Fork a daughter tongue from a parent (a diverging dialect, M7 slice 4): copy it,
-// name it with a freshly-coined word that still *sounds* like the parent, link the
-// descent, and apply a couple of immediate sound changes so it's already distinct.
+/**
+ * Fork a daughter tongue from a parent (a diverging dialect, M7 slice 4): copy it,
+ * name it with a freshly-coined word that still *sounds* like the parent, link the
+ * descent, and apply a couple of immediate sound changes so it's already distinct.
+ *
+ * @param store - The language store.
+ * @param parentId - The tongue that splits.
+ * @param tick - When it splits.
+ * @param rng - The seeded random source.
+ * @returns The daughter tongue's id.
+ */
 export function forkLanguage(store: LanguageStoreData, parentId: string, tick: number, rng: RNG): string {
   const parent = store.byId[parentId];
   const newId = `${parentId}.d${tick}`;
@@ -77,8 +107,14 @@ export const SOUND_SHIFTS: Record<string, string> = {
   a: 'o', o: 'u', u: 'a', i: 'e', e: 'i',
 };
 
-// Apply one sound change to a (runtime) language, mutating its inventory. Returns
-// the change, or null if no phoneme has a defined shift. Deterministic via `rng`.
+/**
+ * Apply one sound change to a (runtime) language, mutating its inventory. Returns
+ * the change, or null if no phoneme has a defined shift. Deterministic via `rng`.
+ *
+ * @param lang - The tongue; its inventory is changed in place.
+ * @param rng - The seeded random source.
+ * @returns The change, or null.
+ */
 export function applySoundChange(lang: Language, rng: RNG): { from: string; to: string } | null {
   const cands: { p: string; to: string; key: 'consonants' | 'vowels' }[] = [];
   for (const p of lang.phonemes.consonants) {

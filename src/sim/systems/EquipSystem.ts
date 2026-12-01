@@ -10,6 +10,13 @@ import type { Content } from '../../content/loader.ts';
 import { qualityOf } from '../inventory.ts';
 import { qualityPowerMultiplier } from '../quality.ts';
 
+/**
+ * Record each agent's best carried weapon and armour, for the combat path to read.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runEquipSystem(world: World, cfg: SimConfig, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

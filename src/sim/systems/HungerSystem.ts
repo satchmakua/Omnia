@@ -6,8 +6,13 @@ import { ticksPerYear } from '../config.ts';
 import { killAgent } from '../death.ts';
 import { emitEvent } from '../../history/eventlog.ts';
 
-// Sapient needs decay; agents whose hunger bottoms out die. (Flora growth is the
-// FloraSystem's job now — food is no longer an abstract regenerating amount.)
+/**
+ * Sapient needs decay; agents whose hunger bottoms out die. (Flora growth is the
+ * FloraSystem's job now — food is no longer an abstract regenerating amount.)
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runHungerSystem(world: World, cfg: SimConfig): void {
   const baseHunger = cfg.hungerDecayPerDay / cfg.ticksPerDay;
   const baseEnergy = cfg.energyDecayPerDay / cfg.ticksPerDay;

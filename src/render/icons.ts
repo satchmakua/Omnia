@@ -37,10 +37,16 @@ export const CATEGORY_COLOR = {
   workshop:  '#8a8f99',
 } as const;
 
+/** A kind of map entity, each with its own icon and accent colour. */
 export type Category = keyof typeof CATEGORY_COLOR;
 
-// Resource nodes share the "category = shape" idea but their three kinds are
-// functionally distinct (different gather targets), so each gets its own icon.
+/**
+ * Resource nodes share the "category = shape" idea but their three kinds are
+ * functionally distinct (different gather targets), so each gets its own icon.
+ *
+ * @param typeId - The resource type's id.
+ * @returns The icon's key.
+ */
 export function resourceIcon(typeId: string): 'ore' | 'timber' | 'crystal' {
   const t = typeId.toLowerCase();
   if (t.includes('timber') || t.includes('wood') || t.includes('log')) return 'timber';
@@ -48,7 +54,13 @@ export function resourceIcon(typeId: string): 'ore' | 'timber' | 'crystal' {
   return 'ore';
 }
 
-// Inner SVG (design space ≈ ±11, centred at 0,0) for one legend swatch.
+/**
+ * Inner SVG (design space ≈ ±11, centred at 0,0) for one legend swatch.
+ *
+ * @param key - The icon's key.
+ * @param color - Its fill colour.
+ * @returns The SVG markup.
+ */
 export function iconSvgInner(key: Category | 'ore' | 'timber' | 'crystal', color: string): string {
   switch (key) {
     case 'folk':

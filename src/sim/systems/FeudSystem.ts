@@ -27,6 +27,13 @@ const RECONCILE_PER_DAY = 0.006; // *minor* rivalries cool toward neutral over w
 const CATHARSIS = 0.08;          // a (non-lethal) feud fight vents the grudge a little — a few bouts and it cools
 const BRAWL_FLOOR = 0.2;         // a non-lethal scuffle leaves you bloodied but standing (no death)
 
+/**
+ * Cool old grudges, and let the bitterest rivals fight.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runFeudSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

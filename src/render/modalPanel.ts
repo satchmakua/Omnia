@@ -1,12 +1,20 @@
-// Shared chrome for the hotkey dashboards (M6.5 slice 3): a centred, scrollable
-// overlay card with a title and a close button. Subclasses fill `body` and drive
-// show/hide; the main loop refreshes whichever one is open so figures stay live.
+/**
+ * Shared chrome for the hotkey dashboards (M6.5 slice 3): a centred, scrollable
+ * overlay card with a title and a close button. Subclasses fill `body` and drive
+ * show/hide; the main loop refreshes whichever one is open so figures stay live.
+ */
 export class ModalPanel {
   protected readonly panel: HTMLDivElement;
   protected readonly body: HTMLDivElement;
   protected readonly titleEl: HTMLDivElement;
   private _visible = false;
 
+  /**
+   * Build the panel.
+   *
+   * @param title - The title.
+   * @param width - The card's width, as CSS.
+   */
   constructor(title: string, width = '560px') {
     this.panel = document.createElement('div');
     Object.assign(this.panel.style, {
@@ -38,15 +46,33 @@ export class ModalPanel {
     document.body.appendChild(this.panel);
   }
 
+  /**
+   * Whether the panel is showing.
+   *
+   * @returns Whether it is.
+   */
   get visible(): boolean { return this._visible; }
   protected reveal(): void { this._visible = true; this.panel.style.display = 'block'; }
+  /** Hide the panel. */
   hide(): void { this._visible = false; this.panel.style.display = 'none'; }
 
-  /** The content element — adopted by the master tabbed view as a tab pane (M10). */
+  /**
+   * The content element — adopted by the master tabbed view as a tab pane (M10).
+   *
+   * @returns The element.
+   */
   get content(): HTMLDivElement { return this.body; }
 }
 
 // Small shared bits the dashboards reuse.
+/**
+ * A filled bar, as HTML.
+ *
+ * @param v - How full, 0 to 1.
+ * @param color - The fill colour.
+ * @param w - The width, in pixels.
+ * @returns The HTML.
+ */
 export function bar(v: number, color = '#8fe88f', w = 120): string {
   const pct = Math.max(0, Math.min(100, Math.round(v * 100)));
   return `<span style="display:inline-block;width:${w}px;height:9px;background:rgba(255,255,255,0.08);border-radius:3px;vertical-align:middle">

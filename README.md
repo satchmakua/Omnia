@@ -132,7 +132,7 @@ Run these the same way (inside the `Omnia` folder):
 npm test               # run the full test suite (vitest)
 npm run test:coverage  # tests + a coverage report (gated 90%/85% in CI)
 npm run soak           # 10,000-tick headless run printing world-health metrics
-npm run lint           # TypeScript type-check (no output = all good)
+npm run lint           # TypeScript type-check + ESLint: every export has TSDoc (no output = all good)
 ```
 
 **`npm run soak`** is a quick confidence check with no browser: it runs ~42 sim-years

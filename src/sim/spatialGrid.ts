@@ -12,6 +12,7 @@
 // scans exactly** — globally closest by Manhattan distance, ties broken by INSERTION
 // order — so swapping it in preserves the deterministic trajectory.
 
+/** One entry in the grid: its tile, its id, and the order it was inserted in. */
 export interface SpatialEntry {
   x: number;
   y: number;
@@ -19,16 +20,30 @@ export interface SpatialEntry {
   seq: number;  // insertion order, for deterministic tie-breaking
 }
 
+/** A per-tile index of entities, for nearest and within-radius queries. */
 export class SpatialGrid {
   private readonly buckets = new Map<number, SpatialEntry[]>();
   private count = 0;
 
+  /**
+   * Create an empty grid for a map.
+   *
+   * @param width - The map's width.
+   * @param height - The map's height.
+   */
   constructor(private readonly width: number, private readonly height: number) {}
 
   private key(x: number, y: number): number {
     return y * this.width + x;
   }
 
+  /**
+   * Add an entry at a tile.
+   *
+   * @param x - The tile's column.
+   * @param y - The tile's row.
+   * @param id - The entry's id.
+   */
   insert(x: number, y: number, id: number): void {
     const e: SpatialEntry = { x, y, id, seq: this.count++ };
     const k = this.key(x, y);
@@ -36,26 +51,44 @@ export class SpatialGrid {
     if (b) b.push(e); else this.buckets.set(k, [e]);
   }
 
+  /** Remove every entry. */
   clear(): void {
     this.buckets.clear();
     this.count = 0;
   }
 
-  /** Total entries inserted. */
+  /**
+   * Total entries inserted.
+   *
+   * @returns The count.
+   */
   get size(): number {
     return this.count;
   }
 
-  /** Entries on exactly tile (x, y), in insertion order. */
+  /**
+   * Entries on exactly tile (x, y), in insertion order.
+   *
+   * @param x - The tile's column.
+   * @param y - The tile's row.
+   * @returns The entries.
+   */
   at(x: number, y: number): SpatialEntry[] {
     return this.buckets.get(this.key(x, y)) ?? [];
   }
 
-  // Nearest entry to (x, y) satisfying `accept` (default: any), by Manhattan
-  // distance, ties broken by insertion order. Expands square rings outward and stops
-  // once no farther tile could beat the best found — the global minimum is guaranteed
-  // because every ring r holds only tiles at Manhattan distance ≥ r. Returns null if
-  // nothing matches anywhere on the map.
+  /**
+   * Nearest entry to (x, y) satisfying `accept` (default: any), by Manhattan
+   * distance, ties broken by insertion order. Expands square rings outward and stops
+   * once no farther tile could beat the best found — the global minimum is guaranteed
+   * because every ring r holds only tiles at Manhattan distance ≥ r. Returns null if
+   * nothing matches anywhere on the map.
+   *
+   * @param x - The column to search from.
+   * @param y - The row to search from.
+   * @param accept - Which entries count; undefined for any.
+   * @returns The entry, or null.
+   */
   nearest(x: number, y: number, accept?: (id: number) => boolean): SpatialEntry | null {
     let best: SpatialEntry | null = null;
     let bestDist = Infinity;
@@ -74,8 +107,15 @@ export class SpatialGrid {
     return best;
   }
 
-  // All entries within Manhattan distance `radius` of (x, y), nearest-ring-first then
-  // insertion order. For perception of multiple targets (social clusters, combat AoE).
+  /**
+   * All entries within Manhattan distance `radius` of (x, y), nearest-ring-first then
+   * insertion order. For perception of multiple targets (social clusters, combat AoE).
+   *
+   * @param x - The column to search from.
+   * @param y - The row to search from.
+   * @param radius - The Manhattan radius.
+   * @returns The entries.
+   */
   within(x: number, y: number, radius: number): SpatialEntry[] {
     const out: SpatialEntry[] = [];
     for (let r = 0; r <= radius; r++) {

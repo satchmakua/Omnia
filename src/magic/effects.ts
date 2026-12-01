@@ -19,10 +19,17 @@ export const SPELL_EFFECTS = [
   'enchant',  // imbue a neighbour's equipped weapon/armour — a lasting magic item (M26 s3)
 ] as const;
 
+/** One spell-effect tag the MagicSystem implements. */
 export type SpellEffect = (typeof SPELL_EFFECTS)[number];
 
 const KNOWN = new Set<string>(SPELL_EFFECTS);
 
+/**
+ * Whether a spell-effect tag has code behind it (content naming an unknown tag fails to load).
+ *
+ * @param tag - The tag.
+ * @returns Whether it is known.
+ */
 export function isKnownSpellEffect(tag: string): boolean {
   return KNOWN.has(tag);
 }

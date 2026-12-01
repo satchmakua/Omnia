@@ -10,9 +10,15 @@ import { ModalPanel, SECTION, bar } from './modalPanel.ts';
 interface FaunaTally { name: string; color: string; diet: Fauna['diet']; count: number; hungerSum: number; }
 interface FloraTally { name: string; color: string; count: number; ripe: number; }
 
+/** The Ecology lens (hotkey Y): the herds, their hunters and the flora that feeds them. */
 export class EcologyDashboard extends ModalPanel {
   constructor() { super('Fauna & Flora', '560px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

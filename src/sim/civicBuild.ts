@@ -11,8 +11,13 @@ import type { SimConfig } from './config.ts';
 import { isPassable, inBounds } from '../world/tilemap.ts';
 import type { TileMapData } from '../world/tilemap.ts';
 
-// Build the live Civic component from a content Building. A landmark (effect 'none') carries no
-// function fields; a functional building carries its effect/radius/magnitude.
+/**
+ * Build the live Civic component from a content Building. A landmark (effect 'none') carries no
+ * function fields; a functional building carries its effect/radius/magnitude.
+ *
+ * @param b - The building, as content declares it.
+ * @returns The component.
+ */
 export function civicOf(b: Building): Civic {
   const civic: Civic = { kind: b.kind, name: b.name, icon: b.icon };
   if (b.effect !== 'none') { civic.effect = b.effect; civic.radius = b.radius; civic.magnitude = b.magnitude; }
@@ -31,9 +36,18 @@ function occupiedTiles(world: World, width: number): Set<number> {
   return occ;
 }
 
-// Raise a building on the nearest free passable tile to the town centre. Returns the placed
-// entity id, or null if the map has no room. `occupied` may be passed (and is mutated) when
-// placing several in one pass (world-gen); otherwise it's computed from the current world.
+/**
+ * Raise a building on the nearest free passable tile to the town centre. Returns the placed
+ * entity id, or null if the map has no room. `occupied` may be passed (and is mutated) when
+ * placing several in one pass (world-gen); otherwise it's computed from the current world.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param map - The tile map.
+ * @param b - The building.
+ * @param occupied - The tiles already taken, updated as buildings are placed; undefined to compute them.
+ * @returns The building's entity, or null.
+ */
 export function raiseCivic(
   world: World, cfg: SimConfig, map: TileMapData, b: Building, occupied?: Set<number>,
 ): number | null {

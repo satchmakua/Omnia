@@ -13,6 +13,12 @@ import type { SimConfig } from '../config.ts';
 const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
 const SKILL_CAP = 10;   // mirrors SKILL_MAX in CraftSystem — craftsmanship tops out
 
+/**
+ * Let each civic building act, once a day, on the folk around it.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runCivicSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;
@@ -60,16 +66,30 @@ export function runCivicSystem(world: World, cfg: SimConfig): void {
   }
 }
 
-// The strongest crime-suppression factor at tile (x,y): 1 where no watch reaches, down toward
-// (1 - magnitude) under the eye of a watch-house. Read live by the CrimeSystem so a would-be
-// offender near the watch thinks twice. Returns 1 (no effect) when no ward covers the tile.
+/**
+ * The strongest crime-suppression factor at tile (x,y): 1 where no watch reaches, down toward
+ * (1 - magnitude) under the eye of a watch-house. Read live by the CrimeSystem so a would-be
+ * offender near the watch thinks twice. Returns 1 (no effect) when no ward covers the tile.
+ *
+ * @param world - The world.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @returns The factor, 0 to 1.
+ */
 export function wardFactor(world: World, x: number, y: number): number {
   return radiatedFactor(world, x, y, 'ward');
 }
 
-// The cost-of-living factor at tile (x,y): 1 normally, down toward (1 - magnitude) within reach
-// of a market, where provisions are cheaper. Read live by the EconomySystem when it charges the
-// daily upkeep. Returns 1 (full price) where no market reaches.
+/**
+ * The cost-of-living factor at tile (x,y): 1 normally, down toward (1 - magnitude) within reach
+ * of a market, where provisions are cheaper. Read live by the EconomySystem when it charges the
+ * daily upkeep. Returns 1 (full price) where no market reaches.
+ *
+ * @param world - The world.
+ * @param x - The tile's column.
+ * @param y - The tile's row.
+ * @returns The factor, 0 to 1.
+ */
 export function marketFactor(world: World, x: number, y: number): number {
   return radiatedFactor(world, x, y, 'trade');
 }

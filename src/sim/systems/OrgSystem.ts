@@ -84,6 +84,13 @@ function militarize(world: World, aId: string, bId: string, members: Map<string,
   }
 }
 
+/**
+ * Handle leadership succession, fallen tribes, and schisms over the eras.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param rng - The seeded random source.
+ */
 export function runOrgSystem(world: World, cfg: SimConfig, rng: RNG): void {
   const store = getOrgStore(world);
   if (!store) return;

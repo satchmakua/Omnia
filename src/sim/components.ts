@@ -55,11 +55,13 @@ export const C_WARD         = 'Ward';         // a protective enchantment on a f
 export const C_CURSE        = 'Curse';        // a debilitating hex on a foe — temporary combat weakening (M26 s2)
 export const C_ENCHANTMENT  = 'Enchantment';  // a lasting magic imbued into a folk's equipped gear — a magic item (M26 s3)
 
+/** A tile position on the map. */
 export interface Position {
   x: number;
   y: number;
 }
 
+/** An agent's needs, each 0 to 1 (1 is satisfied): hunger, energy, company and fun. */
 export interface Needs {
   hunger: number;  // 0..1; 1 = full, 0 = starving
   energy: number;  // 0..1; 1 = rested, 0 = exhausted
@@ -68,28 +70,35 @@ export interface Needs {
                    // so pre-M28 saves & test fixtures behave unchanged; spawnAgent seeds it for live folk.
 }
 
+/** An agent's gold, and what they owe. */
 export interface Wallet {
   gold: number;   // >= 0 always
   debt: number;   // >= 0; what the agent owes (no negative gold without a debt record)
 }
 
-// Carried materials & goods (M23): an id → quantity bag. Gatherers fill it with raw
-// materials (timber/ore/crystal); crafters consume materials into goods (M23 slice 2).
-// Bounded per item by `inventoryMaxPerItem`, so it stays tenable. See src/sim/inventory.ts.
+/**
+ * Carried materials & goods (M23): an id → quantity bag. Gatherers fill it with raw
+ * materials (timber/ore/crystal); crafters consume materials into goods (M23 slice 2).
+ * Bounded per item by `inventoryMaxPerItem`, so it stays tenable. See src/sim/inventory.ts.
+ */
 export interface Inventory {
   items: Record<string, number>;
   quality?: Record<string, number>;   // M33: the best craft-quality tier (0..5) carried of each good id
 }
 
-// A crafter's skill (M23 slice 2): grows by practice (learn-by-doing), gating the recipes
-// they can attempt. Lazy — attached the first time an agent crafts. See CraftSystem.
+/**
+ * A crafter's skill (M23 slice 2): grows by practice (learn-by-doing), gating the recipes
+ * they can attempt. Lazy — attached the first time an agent crafts. See CraftSystem.
+ */
 export interface Crafting {
   skill: number;
 }
 
-// Denormalised equipment bonus (M23 slice 3): the power of the best weapon & armour an agent
-// carries, recomputed daily (EquipSystem) from their inventory + the goods content, so the
-// hot combat path reads cheap numbers (like a tribe's `arms`). Carrying = wielding.
+/**
+ * Denormalised equipment bonus (M23 slice 3): the power of the best weapon & armour an agent
+ * carries, recomputed daily (EquipSystem) from their inventory + the goods content, so the
+ * hot combat path reads cheap numbers (like a tribe's `arms`). Carrying = wielding.
+ */
 export interface Equipment {
   weapon: number;   // best carried weapon power (× its quality) → attack
   armour: number;   // best carried armour power (× its quality) → soak
@@ -99,10 +108,13 @@ export interface Equipment {
   armourQuality?: number;
 }
 
+/** What an agent is doing this tick. */
 export type AgentAction = 'wander' | 'seek_food' | 'sleep' | 'work' | 'socialize' | 'relax';
 
+/** An agent's sex. */
 export type Sex = 'male' | 'female';
 
+/** A living soul: their name, age, life goals and the state every system shares. */
 export interface Agent {
   name: string;         // full display name, "Given Surname" (M7: language-derived)
   action: AgentAction;
@@ -136,13 +148,17 @@ export interface Agent {
                         // Matured doubt breaks faith — apostasy. See ReligionSystem.
 }
 
-// A procedural mental break (M28 s2), triggered by mood reaching an extreme. Deterministic, never
-// the LLM. Despair/anger come from misery (split by disposition); elation from joy.
+/**
+ * A procedural mental break (M28 s2), triggered by mood reaching an extreme. Deterministic, never
+ * the LLM. Despair/anger come from misery (split by disposition); elation from joy.
+ */
 export type MentalState = 'despair' | 'anger' | 'elation';
 
-// A social structure — a tribe/faction (M14, D33). Like cultures, organizations are a few
-// shared objects agents reference by `orgId`, kept in a singleton store; they hold a leader,
-// values (→ a government), a hue-spaced colour (never red), and descend/schism over the eras.
+/**
+ * A social structure — a tribe/faction (M14, D33). Like cultures, organizations are a few
+ * shared objects agents reference by `orgId`, kept in a singleton store; they hold a leader,
+ * values (→ a government), a hue-spaced colour (never red), and descend/schism over the eras.
+ */
 export interface Organization {
   id: string;
   name: string;          // language-derived (a coined word from the founders' tongue), e.g. "Rkkharur clan"
@@ -169,10 +185,12 @@ export interface Organization {
   seat?: { x: number; y: number };   // M31 s2: the clan's seat — the centroid of its folk, its hold on the ground (a light territory model)
 }
 
-// Body & heredity (M13): six D&D-style ability scores (3..18) plus heritable physical
-// traits. Founders roll these; children get the parental mean + a little variation (the one
-// Heredity system, see src/sim/heredity.ts) — so traits visibly run in families. Eye/hair
-// are 0..1 shades (dark↔light) mapped to colour names for display; build is slight↔stocky.
+/**
+ * Body & heredity (M13): six D&D-style ability scores (3..18) plus heritable physical
+ * traits. Founders roll these; children get the parental mean + a little variation (the one
+ * Heredity system, see src/sim/heredity.ts) — so traits visibly run in families. Eye/hair
+ * are 0..1 shades (dark↔light) mapped to colour names for display; build is slight↔stocky.
+ */
 export interface Body {
   str: number; dex: number; con: number; int: number; wis: number; cha: number;
   heightCm: number;
@@ -181,45 +199,55 @@ export interface Body {
   hair: number;    // 0..1 dark↔light
 }
 
-// Dynamic 9-alignment (M13): two axes, each −1..+1, mapping to the classic grid (Lawful
-// Good … Chaotic Evil). Baseline neutral-leaning-good; a heritable lean at birth, then it
-// **shifts with the life lived** (bonds & resilience → good; loss & withdrawal → harder).
-// `good` already biases cooperation (D26); the full evil→crime/violence expression is M16.
+/**
+ * Dynamic 9-alignment (M13): two axes, each −1..+1, mapping to the classic grid (Lawful
+ * Good … Chaotic Evil). Baseline neutral-leaning-good; a heritable lean at birth, then it
+ * **shifts with the life lived** (bonds & resilience → good; loss & withdrawal → harder).
+ * `good` already biases cooperation (D26); the full evil→crime/violence expression is M16.
+ */
 export interface Alignment {
   good: number;   // −1 evil … +1 good
   law: number;    // −1 chaotic … +1 lawful
 }
 
-// Personality (M13; multi-trait M28 s3): a small SET of archetype traits that colour behaviour.
-// `trait` is the DOMINANT one (drives the wealth-goal & crime couplings); `traits` is the full
-// 2–3 set, whose members shape the newer reactions — friendship (who they befriend), mood (what
-// lifts/sours it), and hardship (how readily they break). Heritable (children draw from their
-// parents' pooled traits). Absent `traits` reads as just `[trait]`. See src/sim/heredity.ts.
+/**
+ * Personality (M13; multi-trait M28 s3): a small SET of archetype traits that colour behaviour.
+ * `trait` is the DOMINANT one (drives the wealth-goal & crime couplings); `traits` is the full
+ * 2–3 set, whose members shape the newer reactions — friendship (who they befriend), mood (what
+ * lifts/sours it), and hardship (how readily they break). Heritable (children draw from their
+ * parents' pooled traits). Absent `traits` reads as just `[trait]`. See src/sim/heredity.ts.
+ */
 export interface Personality {
   trait: string;
   traits?: string[];
 }
 
-// Combat record (M16) — attached the first time an agent fights, so the peaceful majority
-// stay lean. Scars are permanent marks of survived violence; kills count foes slain. Either
-// makes an agent a "veteran" (legible in the inspector); both harden a fighter's prowess.
+/**
+ * Combat record (M16) — attached the first time an agent fights, so the peaceful majority
+ * stay lean. Scars are permanent marks of survived violence; kills count foes slain. Either
+ * makes an agent a "veteran" (legible in the inspector); both harden a fighter's prowess.
+ */
 export interface Combat {
   scars: number;
   kills: number;
 }
 
-// A rap sheet (M16 slice 2) — attached the first time an agent offends. Crime is driven by
-// evil alignment (and desperation for theft); a record of it makes an agent an "outlaw"
-// (legible) and a murderer notorious (a Chronicle legend).
+/**
+ * A rap sheet (M16 slice 2) — attached the first time an agent offends. Crime is driven by
+ * evil alignment (and desperation for theft); a record of it makes an agent an "outlaw"
+ * (legible) and a murderer notorious (a Chronicle legend).
+ */
 export interface Crime {
   thefts: number;
   assaults: number;
   murders: number;
 }
 
-// Innate magic aptitude — present on only the rare agents who rolled it at birth
-// (so the LLM/capability systems can find casters cheaply, and most folk simply
-// lack this component). Holds the agent's mana pool.
+/**
+ * Innate magic aptitude — present on only the rare agents who rolled it at birth
+ * (so the LLM/capability systems can find casters cheaply, and most folk simply
+ * lack this component). Holds the agent's mana pool.
+ */
 export interface Magic {
   mana: number;
   maxMana: number;
@@ -228,22 +256,27 @@ export interface Magic {
   mastery?: number;   // skill in that school (grows with practice; unlocks stronger spells)
 }
 
-// Battle magic (M26 s2): two short-lived enchantments read by the combat path (combat.ts).
-// A **ward** (cast by an abjurer on an endangered ally) adds temporary armour-soak; a **curse**
-// (cast by a maleficent mage on a marauding beast) saps its blows. Both carry an `expiresTick`;
-// the MagicSystem sweeps expired ones each tick. Lazily attached only to enchanted entities.
+/**
+ * Battle magic (M26 s2): two short-lived enchantments read by the combat path (combat.ts).
+ * A **ward** (cast by an abjurer on an endangered ally) adds temporary armour-soak; a **curse**
+ * (cast by a maleficent mage on a marauding beast) saps its blows. Both carry an `expiresTick`;
+ * the MagicSystem sweeps expired ones each tick. Lazily attached only to enchanted entities.
+ */
 export interface Ward {
   soak: number;        // bonus armour while warded (added to Equipment armour in combatantOf)
   expiresTick: number; // tick at which the ward fades
 }
+/** A curse on a marauding beast, sapping its blows until it expires (see `Ward`). */
 export interface Curse {
   weaken: number;      // 0..1 fraction by which the hexed foe's attacks are sapped
   expiresTick: number; // tick at which the hex lifts
 }
 
-// A magic item (M26 s3): a lasting enchantment an artificer-mage imbues into a folk's equipped
-// weapon or armour — a permanent combat bonus read by the combat path, and named as a legendary
-// magic artifact by the ArtifactSystem (ties M20 artifacts + M23 equipment).
+/**
+ * A magic item (M26 s3): a lasting enchantment an artificer-mage imbues into a folk's equipped
+ * weapon or armour — a permanent combat bonus read by the combat path, and named as a legendary
+ * magic artifact by the ArtifactSystem (ties M20 artifacts + M23 equipment).
+ */
 export interface Enchantment {
   kind: 'weapon' | 'armour';  // which equipped item is enchanted
   bonus: number;              // power added to that item (only applies while the item is borne)
@@ -251,8 +284,10 @@ export interface Enchantment {
   by: string;                 // the enchanting mage's name
 }
 
-// An agent's occupation. `employer` points at a Business entity; `wagePerTick`
-// is baked from the profession's daily wage so the EconomySystem needs no registry.
+/**
+ * An agent's occupation. `employer` points at a Business entity; `wagePerTick`
+ * is baked from the profession's daily wage so the EconomySystem needs no registry.
+ */
 export interface Job {
   professionId: string;
   professionName: string;
@@ -261,7 +296,7 @@ export interface Job {
   gathers: string | null;  // resource id this job harvests from nodes, or null
 }
 
-// An employer/organization entity (D-roadmap "businesses as org entities").
+/** An employer/organization entity (D-roadmap "businesses as org entities"). */
 export interface Business {
   professionId: string;
   professionName: string;
@@ -278,9 +313,11 @@ export interface Business {
   lowFundsDays?: number;      // consecutive days struggling — folds past the grace (M15 slice 2b)
 }
 
-// A faith the folk follow (M18) — mirrors the Organization model; agents reference one by
-// `religionId`. Emerges from a culture's values, schisms into sects, and warms bonds among
-// the faithful (D26).
+/**
+ * A faith the folk follow (M18) — mirrors the Organization model; agents reference one by
+ * `religionId`. Emerges from a culture's values, schisms into sects, and warms bonds among
+ * the faithful (D26).
+ */
 export interface Religion {
   id: string;
   name: string;        // language-coined ("the Faith of …")
@@ -303,20 +340,23 @@ export interface Religion {
   redeemed?: number;   // M18 s4: running tally of the faithless its holy-day festival drew (back) into the fold
 }
 
-// A milestone the town has reached (M17 s4) — fires once, kept forever, shown in Legends.
+/** A milestone the town has reached (M17 s4) — fires once, kept forever, shown in Legends. */
 export interface Achievement {
   id: string;
   name: string;
   tick: number;
   detail?: string;   // who/what earned it (a tribe or agent name)
 }
+/** The achievements unlocked so far. */
 export interface AchievementsData {
   unlocked: Achievement[];
 }
 
-// A historical figure (M20): a soul enshrined in memory for a notable deed — a slayer, a
-// tyrant, an archmage, a venerable elder. Enshrined once while living and kept after death
-// (resolve the living via the entity id; the dead via their Tombstone). Bounded.
+/**
+ * A historical figure (M20): a soul enshrined in memory for a notable deed — a slayer, a
+ * tyrant, an archmage, a venerable elder. Enshrined once while living and kept after death
+ * (resolve the living via the entity id; the dead via their Tombstone). Bounded.
+ */
 export interface HistoricalFigure {
   id: number;            // the agent's entity id (alive ⇒ Agent; dead ⇒ Tombstone)
   name: string;
@@ -325,13 +365,16 @@ export interface HistoricalFigure {
   bornTick: number;
   enshrinedTick: number;
 }
+/** The historical figures enshrined so far. */
 export interface FiguresData {
   figures: HistoricalFigure[];
 }
 
-// A legendary artifact (M20 s2): a master smith's masterwork (a crafted weapon or armour),
-// named and remembered with its forging history. Borne by its maker until death, then lost to
-// history as a relic (discoverable by archaeology, later). Bounded; the oldest lost ones prune.
+/**
+ * A legendary artifact (M20 s2): a master smith's masterwork (a crafted weapon or armour),
+ * named and remembered with its forging history. Borne by its maker until death, then lost to
+ * history as a relic (discoverable by archaeology, later). Bounded; the oldest lost ones prune.
+ */
 export interface Artifact {
   id: string;
   name: string;          // a coined name from the maker's tongue
@@ -350,14 +393,17 @@ export interface Artifact {
   rediscoveredTick?: number; // a folk unearthed it again (archaeology)
   enchanted?: string;      // the enchanter's name if this is a magic item (M26 s3)
 }
+/** The artifacts remembered so far. */
 export interface ArtifactsData {
   artifacts: Artifact[];
 }
 
-// A ruin (M20 s2b): a static map site marking a vanished thing — the seat of a fallen clan, or
-// a cairn where a relic was lost. Undiscovered until a wandering folk stumbles on it; then it
-// enters the histories (and a relic-cairn yields its relic, rediscovered). Bounded; placed on a
-// free tile. A pure marker — no behaviour, so it never perturbs the sim.
+/**
+ * A ruin (M20 s2b): a static map site marking a vanished thing — the seat of a fallen clan, or
+ * a cairn where a relic was lost. Undiscovered until a wandering folk stumbles on it; then it
+ * enters the histories (and a relic-cairn yields its relic, rediscovered). Bounded; placed on a
+ * free tile. A pure marker — no behaviour, so it never perturbs the sim.
+ */
 export interface Ruin {
   what: string;          // "the ruins of the Drass clan" / "a cairn where Robtu was lost"
   discovered: boolean;
@@ -366,10 +412,12 @@ export interface Ruin {
   relicName?: string;    // the lost relic this cairn holds (rediscovered on discovery)
 }
 
-// A procedural quest (M20 s3): a goal a folk has taken up — to hunt a great beast, avenge a
-// wrong, or seek out the old ruins. The quest is a narrative goal that the agent's own deeds
-// fulfil (a kill, a ruin uncovered); fulfilment is a remembered turning point + a legend. Lazy,
-// attached on assignment and removed on fulfilment / abandonment. See QuestSystem.
+/**
+ * A procedural quest (M20 s3): a goal a folk has taken up — to hunt a great beast, avenge a
+ * wrong, or seek out the old ruins. The quest is a narrative goal that the agent's own deeds
+ * fulfil (a kill, a ruin uncovered); fulfilment is a remembered turning point + a legend. Lazy,
+ * attached on assignment and removed on fulfilment / abandonment. See QuestSystem.
+ */
 export interface Quest {
   kind: 'hunt' | 'avenge' | 'explore';
   text: string;          // the narrative ("hunt the great beasts that stalk the wilds")
@@ -379,11 +427,13 @@ export interface Quest {
   ty?: number;
 }
 
-// A special agent (M21): a monster or uncanny visitor that roams the map for a while, then
-// despawns. Unlike folk it has no Agent brain, job, needs, or lineage — it is Position + Health
-// + Special. Two behaviours: a `predator` hunts the nearest folk and trades blows (a slain
-// predator makes a hero of its killer + a legend); a `haunt` only unsettles the folk it drifts
-// past (a mood dip + an eerie memory), drawing no blood. See SpecialAgentSystem.
+/**
+ * A special agent (M21): a monster or uncanny visitor that roams the map for a while, then
+ * despawns. Unlike folk it has no Agent brain, job, needs, or lineage — it is Position + Health
+ * + Special. Two behaviours: a `predator` hunts the nearest folk and trades blows (a slain
+ * predator makes a hero of its killer + a legend); a `haunt` only unsettles the folk it drifts
+ * past (a mood dip + an eerie memory), drawing no blood. See SpecialAgentSystem.
+ */
 export interface Special {
   kind: string;          // the monster's content id (e.g. "dragon", "vampire")
   name: string;          // display name ("a dragon")
@@ -401,15 +451,17 @@ export interface Special {
   lastHauntTick?: number; // haunt throttle — when it last unsettled the folk
 }
 
-// Town-scale mega-projects (M20 s3b). One wonder is built at a time, gated by tech, raised by
-// the town's collective effort over years; completion places a `WonderSite` landmark + a
-// monumental legend. A singleton store. See WonderSystem.
+/**
+ * Town-scale mega-projects (M20 s3b). One wonder is built at a time, gated by tech, raised by
+ * the town's collective effort over years; completion places a `WonderSite` landmark + a
+ * monumental legend. A singleton store. See WonderSystem.
+ */
 export interface WondersData {
   current?: string;                  // the wonder under construction (its content id)
   progress: Record<string, number>;  // wonder id → effort accumulated
   built: Record<string, number>;     // wonder id → tick it was completed
 }
-// A completed wonder standing on the map (a static landmark — no behaviour).
+/** A completed wonder standing on the map (a static landmark — no behaviour). */
 export interface WonderSite {
   wonderId: string;
   name: string;
@@ -417,10 +469,12 @@ export interface WonderSite {
   depicts?: string;   // M33 s2 (completed S140): a great Chronicle event this wonder commemorates, generated from history
 }
 
-// The town's staple-goods market (M15): a single price that floats with supply (what the
-// town's farms + foraging produce) and demand (the adult mouths to feed). The daily cost
-// of living IS this price, so a lean year of farming makes provisions dear and a glut makes
-// them cheap. A singleton, updated once a day; pure arithmetic, no RNG.
+/**
+ * The town's staple-goods market (M15): a single price that floats with supply (what the
+ * town's farms + foraging produce) and demand (the adult mouths to feed). The daily cost
+ * of living IS this price, so a lean year of farming makes provisions dear and a glut makes
+ * them cheap. A singleton, updated once a day; pure arithmetic, no RNG.
+ */
 export interface Market {
   price: number;        // current price of a day's provisions, in gold
   supply: number;       // provisions produced per day (last computed)
@@ -429,10 +483,12 @@ export interface Market {
   fishCatch?: number;   // provisions from yesterday's fish catch (M24) — fed into supply; fish-limited
 }
 
-// The crafted-goods market (M36 s1): each good has its own price that floats around its base value
-// with how much of it the town is making. `avgSupply` is a slow EMA of each good's daily supply — so
-// the price self-centres on the base value (long-run price = cost) and only DEVIATIONS from a good's
-// own norm move it (a glut cheapens, a shortfall dears). Pure arithmetic; no RNG → replay-safe.
+/**
+ * The crafted-goods market (M36 s1): each good has its own price that floats around its base value
+ * with how much of it the town is making. `avgSupply` is a slow EMA of each good's daily supply — so
+ * the price self-centres on the base value (long-run price = cost) and only DEVIATIONS from a good's
+ * own norm move it (a glut cheapens, a shortfall dears). Pure arithmetic; no RNG → replay-safe.
+ */
 export interface GoodsMarket {
   prices: Record<string, number>;     // good id → current price in gold
   avgSupply: Record<string, number>;  // good id → slow EMA of daily supply (the self-calibrating baseline)
@@ -440,18 +496,22 @@ export interface GoodsMarket {
   demandIndex: number;                // M36 s2: mean price÷base across goods — >1 when goods are broadly scarce (dear), <1 on a glut; scales non-food business revenue (mean ≈ 1, so the baseline economy is unchanged)
 }
 
-// A dwelling an agent built and owns (M11). Homes are static (no brain) — they mark
-// the town's growth and who has put down roots. `owner` points at an Agent (it may
-// later resolve to a Tombstone); a home whose owner is no longer living falls to ruin.
+/**
+ * A dwelling an agent built and owns (M11). Homes are static (no brain) — they mark
+ * the town's growth and who has put down roots. `owner` points at an Agent (it may
+ * later resolve to a Tombstone); a home whose owner is no longer living falls to ruin.
+ */
 export interface Home {
   owner: number;       // EntityId of the owning agent
   builtTick: number;   // when it was raised
 }
 
-// A shared civic building (M11 slice 3; functions M21) — a town landmark folk hold in common.
-// Some are mere landmarks (a hall, a well, a shrine); others carry a real **function** that
-// radiates to the folk nearby — an infirmary heals, a tavern cheers, a watch-house keeps the
-// peace. Content-driven (content/buildings/*.yaml); the CivicSystem applies the effects.
+/**
+ * A shared civic building (M11 slice 3; functions M21) — a town landmark folk hold in common.
+ * Some are mere landmarks (a hall, a well, a shrine); others carry a real **function** that
+ * radiates to the folk nearby — an infirmary heals, a tavern cheers, a watch-house keeps the
+ * peace. Content-driven (content/buildings/*.yaml); the CivicSystem applies the effects.
+ */
 export interface Civic {
   kind: string;     // 'hall' | 'well' | 'shrine' | 'infirmary' | 'tavern' | 'watch'
   name: string;     // display name
@@ -461,8 +521,10 @@ export interface Civic {
   magnitude?: number; // strength of the effect (per day, or as a factor for 'ward')
 }
 
-// Resolved, per-agent species facts baked in at spawn so hot systems don't
-// need the content registry every tick. Sourced from a Species archetype.
+/**
+ * Resolved, per-agent species facts baked in at spawn so hot systems don't
+ * need the content registry every tick. Sourced from a Species archetype.
+ */
 export interface SpeciesComp {
   id: string;          // e.g. "human", "dwarf"
   name: string;        // display name, e.g. "Human"
@@ -472,9 +534,11 @@ export interface SpeciesComp {
   energyMult: number;  // multiplier on base energy decay
 }
 
-// Flora (plants/fungi). No brain — the FloraSystem grows/spreads them by rule.
-// Behavioural facts are baked in at spawn (like SpeciesComp) so the hot systems
-// and renderer don't need the content registry.
+/**
+ * Flora (plants/fungi). No brain — the FloraSystem grows/spreads them by rule.
+ * Behavioural facts are baked in at spawn (like SpeciesComp) so the hot systems
+ * and renderer don't need the content registry.
+ */
 export interface Flora {
   speciesId: string;
   name: string;
@@ -486,7 +550,7 @@ export interface Flora {
   spreadChancePerTick: number;
 }
 
-// Fauna (animals). Instinct-only brain (FaunaSystem); never an LLM.
+/** Fauna (animals). Instinct-only brain (FaunaSystem); never an LLM. */
 export interface Fauna {
   speciesId: string;
   name: string;
@@ -500,23 +564,27 @@ export interface Fauna {
   ticksAlive: number;
 }
 
-// Aquatic life (M24): fish swim in water tiles, school, and breed up to a water-area cap.
-// No brain (instinct, like fauna); the FishSystem moves & breeds them, and they are a food
-// source the fishing economy (M24 s2) draws on. Entity = Position + Fish.
+/**
+ * Aquatic life (M24): fish swim in water tiles, school, and breed up to a water-area cap.
+ * No brain (instinct, like fauna); the FishSystem moves & breeds them, and they are a food
+ * source the fishing economy (M24 s2) draws on. Entity = Position + Fish.
+ */
 export interface Fish {
   breedCooldownTicks: number;  // counts down to 0, then it may spawn another fish
 }
 
-// A seafaring merchant on a trade voyage to an overseas settlement (M25 s3). While they carry
-// this, the MovementSystem sails them toward (tx,ty); on arrival the VoyageSystem makes first
-// contact + trades, then removes it so they resume their life on the mainland.
+/**
+ * A seafaring merchant on a trade voyage to an overseas settlement (M25 s3). While they carry
+ * this, the MovementSystem sails them toward (tx,ty); on arrival the VoyageSystem makes first
+ * contact + trades, then removes it so they resume their life on the mainland.
+ */
 export interface Voyage {
   tx: number;
   ty: number;
   orgId: string;   // the overseas settlement being visited (for contact + trade)
 }
 
-// Resource node. No brain — the ResourceSystem regrows renewables by rule.
+/** Resource node. No brain — the ResourceSystem regrows renewables by rule. */
 export interface Resource {
   typeId: string;
   name: string;
@@ -526,25 +594,30 @@ export interface Resource {
   regenPerTick: number;
 }
 
-// Physical condition + mortality inputs (M4). Death is driven by age and health.
+/** Physical condition + mortality inputs (M4). Death is driven by age and health. */
 export interface Health {
   value: number;  // 0..1; low health raises mortality
   ill: boolean;
   grave?: boolean;  // was this a *grave* illness? (gates the "survived" life event, M10 slice 3)
 }
 
-// Specific afflictions (M30): discrete, **mechanically-real** injuries & conditions a body carries —
-// not just a Health number. A maimed leg slows movement; a lost eye / maimed arm sap DEX / STR (so a
-// veteran of many fights is a diminished combatant); the infirmity of age makes the old frail; a
-// chronic illness lingers, slowing recovery. Injuries are permanent (until treated, M30 s2); the
-// component is attached lazily on the first affliction. See src/sim/afflictions.ts for the effects.
+/**
+ * Specific afflictions (M30): discrete, **mechanically-real** injuries & conditions a body carries —
+ * not just a Health number. A maimed leg slows movement; a lost eye / maimed arm sap DEX / STR (so a
+ * veteran of many fights is a diminished combatant); the infirmity of age makes the old frail; a
+ * chronic illness lingers, slowing recovery. Injuries are permanent (until treated, M30 s2); the
+ * component is attached lazily on the first affliction. See src/sim/afflictions.ts for the effects.
+ */
 export type AfflictionKind = 'maimed_leg' | 'lost_eye' | 'maimed_arm' | 'infirmity' | 'chronic_illness';
+/** The afflictions a body carries, each with when it began. */
 export interface Afflictions {
   list: { kind: AfflictionKind; sinceTick: number }[];
 }
 
+/** How one agent stands with another. */
 export type RelationType = 'friend' | 'rival' | 'partner';
 
+/** How one agent regards another: the kind of tie, the sentiment, and the reason. */
 export interface RelationEdge {
   type: RelationType;
   sentiment: number;  // -1..1 — the opinion (how warmly/coldly they regard the other)
@@ -553,14 +626,16 @@ export interface RelationEdge {
                       // baked in, so it stays readable after the other party dies. Latest cause wins.
 }
 
-// An agent's social graph: a small map of other agents → how they feel about them.
+/** An agent's social graph: a small map of other agents → how they feel about them. */
 export interface Relationships {
   edges: Record<number, RelationEdge>;  // keyed by EntityId
 }
 
-// Family ties (D-roadmap "Lineage"). partner is the spouse; parents/children are
-// EntityIds that may point at living agents or at Tombstones (the dead persist as
-// referenceable records).
+/**
+ * Family ties (D-roadmap "Lineage"). partner is the spouse; parents/children are
+ * EntityIds that may point at living agents or at Tombstones (the dead persist as
+ * referenceable records).
+ */
 export interface Lineage {
   partner: number | null;
   parents: number[];
@@ -568,9 +643,11 @@ export interface Lineage {
   reproCooldownTicks: number;  // a mother's recovery period between births (0 = ready)
 }
 
-// A dead agent's compact record (SIMULATION_MODEL Mechanism 5). The agent's heavy
-// components are stripped on death and replaced by this; the entity id stays valid
-// so lineage pointers keep resolving ("your grandmother who founded the guild").
+/**
+ * A dead agent's compact record (SIMULATION_MODEL Mechanism 5). The agent's heavy
+ * components are stripped on death and replaced by this; the entity id stays valid
+ * so lineage pointers keep resolving ("your grandmother who founded the guild").
+ */
 export interface Tombstone {
   name: string;
   speciesName: string;
@@ -589,34 +666,41 @@ export interface Tombstone {
 
 // The agent's inner life (M5). A bounded stream of salient memories plus the
 // durable beliefs that reflection distils from them.
+/** One remembered event: when, what, and how much it mattered. */
 export interface MemoryEntry {
   tick: number;
   text: string;
   importance: number;  // 0..1; mundane low, life-changing high
 }
 
+/** A durable belief an agent's reflection distilled, and when. */
 export interface Belief {
   tick: number;
   text: string;
 }
 
-// A generated line of inner/outer life (M5 part 2): a spoken line ('say'), a dream
-// ('dream'), or a resolution at a turning point ('decide'). The recorded TEXT is flavour
-// (replay-exact via AIRecord) — but the moments it narrates now ACT (M13 s2): the systems
-// derive small, bounded effects from durable STATE at the same moment (a dream tilts the
-// waking mood & firms the soul's poles; talk touches both speakers), never from the words
-// themselves — so a live model and the stub steer the trajectory identically.
+/**
+ * A generated line of inner/outer life (M5 part 2): a spoken line ('say'), a dream
+ * ('dream'), or a resolution at a turning point ('decide'). The recorded TEXT is flavour
+ * (replay-exact via AIRecord) — but the moments it narrates now ACT (M13 s2): the systems
+ * derive small, bounded effects from durable STATE at the same moment (a dream tilts the
+ * waking mood & firms the soul's poles; talk touches both speakers), never from the words
+ * themselves — so a live model and the stub steer the trajectory identically.
+ */
 export type UtteranceKind = 'say' | 'dream' | 'decide';
+/** One generated line of an agent's inner or outer life: when, what kind, and the words. */
 export interface Utterance {
   tick: number;
   kind: UtteranceKind;
   text: string;
 }
 
-// An episodic summary (M6, SIMULATION_MODEL Mechanism 1): a mid-term digest that
-// older raw events are rolled up into on a schedule. High-importance events stay
-// vivid (named in `text`); trivia dissolves into a count. The raw events are then
-// discarded — so a long life stores a thread of summaries, not every day.
+/**
+ * An episodic summary (M6, SIMULATION_MODEL Mechanism 1): a mid-term digest that
+ * older raw events are rolled up into on a schedule. High-importance events stay
+ * vivid (named in `text`); trivia dissolves into a count. The raw events are then
+ * discarded — so a long life stores a thread of summaries, not every day.
+ */
 export interface EpisodicSummary {
   fromTick: number;
   toTick: number;
@@ -625,6 +709,7 @@ export interface EpisodicSummary {
   count: number;       // raw events this digest stands for
 }
 
+/** An agent's inner life: recent events, episodic summaries, beliefs, and the vow it has sworn. */
 export interface Memory {
   events: MemoryEntry[];          // working memory: recent raw events (high fidelity)
   summaries: EpisodicSummary[];   // mid-term: rolled-up digests of older events (bounded)
@@ -647,12 +732,16 @@ export interface Memory {
 
 // Singleton: every LLM response recorded so a replay reproduces a run exactly
 // even though live generation varies (ARCHITECTURE determinism rule).
+/** One recorded model response: the tick, the prompt's hash, and the response. */
 export interface AIRecordEntry { tick: number; key: number; response: string; }
+/** Every model response recorded in a run (a singleton), so a replay reproduces it exactly. */
 export interface AIRecord { entries: AIRecordEntry[]; }
 
-// Singleton: the player's god-mode interventions (M27). A divine act is just a recorded event in
-// the deterministic log (D30/D54) — applied on a tick boundary by the InterventionSystem and
-// replayed exactly from the log, so determinism holds and observe-only stays the default.
+/**
+ * Singleton: the player's god-mode interventions (M27). A divine act is just a recorded event in
+ * the deterministic log (D30/D54) — applied on a tick boundary by the InterventionSystem and
+ * replayed exactly from the log, so determinism holds and observe-only stays the default.
+ */
 export interface Intervention {
   tick: number;          // the tick it applies on (recorded → replays exactly)
   kind: string;          // the power: smite / bless / bestow / … (content-ified in M27 s2)
@@ -660,8 +749,10 @@ export interface Intervention {
   amount?: number;       // optional magnitude (e.g. gold bestowed)
   applied?: boolean;     // fired once — snapshot-restored acts are already applied; a guard
 }
+/** The player's god-mode interventions, in order (a singleton). */
 export interface InterventionsData { log: Intervention[]; }
 
+/** The world clock: the tick, the day, the hour and whether it is daytime. */
 export interface Clock {
   tick: number;
   day: number;

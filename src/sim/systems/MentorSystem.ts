@@ -19,6 +19,13 @@ const MENTOR_GAIN = 0.15;     // skill/day an apprentice gains from a master (fa
 const BOND_WARMTH = 0.08;     // the mentor friendship warms a little each day they work together
 const SKILL_MAX = 10;         // mirrors CraftSystem's cap
 
+/**
+ * Pair masters with less-skilled crafters at the same workplace, and speed the apprentices' growth.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runMentorSystem(world: World, cfg: SimConfig, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

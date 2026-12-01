@@ -6,6 +6,7 @@
 // tab switches. New views are just one more `register()` call.
 import type { World } from '../sim/ecs.ts';
 
+/** One tab of the master view: its id, label and hotkey, its content element, and how to render it. */
 export interface MasterTab {
   id: string;
   label: string;
@@ -15,6 +16,7 @@ export interface MasterTab {
   onShow?: (world: World) => void;       // e.g. focus a search box when the tab opens
 }
 
+/** The master tabbed view: one modal holding every global view as a tab, each with its own hotkey. */
 export class MasterPanel {
   private readonly panel: HTMLDivElement;
   private readonly tabBar: HTMLDivElement;
@@ -57,6 +59,11 @@ export class MasterPanel {
     document.body.appendChild(this.panel);
   }
 
+  /**
+   * Add a tab and its button.
+   *
+   * @param tab - The tab.
+   */
   register(tab: MasterTab): void {
     this.tabs.push(tab);
     const btn = document.createElement('button');
@@ -73,15 +80,30 @@ export class MasterPanel {
     this.slot.append(tab.el);   // adopt the view's content element
   }
 
-  /** True if `key` is one of the registered tab hotkeys. */
+  /**
+   * True if `key` is one of the registered tab hotkeys.
+   *
+   * @param key - The key pressed.
+   * @returns Whether it is.
+   */
   isTabKey(key: string): boolean {
     const k = key.toLowerCase();
     return this.tabs.some(t => t.hotkey === k);
   }
 
+  /**
+   * Whether the master view is open.
+   *
+   * @returns Whether it is.
+   */
   get visible(): boolean { return this._visible; }
 
-  // Open straight to a tab (per-view hotkey), or toggle it shut if already on it.
+  /**
+   * Open straight to a tab (per-view hotkey), or toggle it shut if already on it.
+   *
+   * @param key - The tab's hotkey.
+   * @param world - The world.
+   */
   openTab(key: string, world: World): void {
     const tab = this.tabs.find(t => t.hotkey === key.toLowerCase());
     if (!tab) return;
@@ -91,7 +113,11 @@ export class MasterPanel {
     this.select(tab.id, world);
   }
 
-  /** Open the master view on the current/first tab (the master hotkey). */
+  /**
+   * Open the master view on the current/first tab (the master hotkey).
+   *
+   * @param world - The world.
+   */
   open(world: World): void {
     if (this._visible) { this.hide(); return; }
     this._visible = true;
@@ -99,6 +125,7 @@ export class MasterPanel {
     this.select(this.activeId ?? this.tabs[0]?.id ?? '', world);
   }
 
+  /** Close the master view. */
   hide(): void { this._visible = false; this.panel.style.display = 'none'; }
 
   private select(tabId: string, world: World): void {
@@ -118,7 +145,11 @@ export class MasterPanel {
     }
   }
 
-  /** Keep the open tab's figures live (called throttled from the loop). */
+  /**
+   * Keep the open tab's figures live (called throttled from the loop).
+   *
+   * @param world - The world.
+   */
   refresh(world: World): void {
     if (!this._visible || this.activeId == null) return;
     this.world = world;

@@ -8,13 +8,22 @@ import type { Memory, MemoryEntry } from '../sim/components.ts';
 import type { AIProvider } from './provider.ts';
 import { cosine } from './provider.ts';
 
+/** How much recency, importance and relevance each weigh when memories are retrieved. */
 export interface RetrievalWeights { recency: number; importance: number; relevance: number; }
 const DEFAULT_WEIGHTS: RetrievalWeights = { recency: 1, importance: 1.5, relevance: 1 };
 
-// Append a memory to an agent's stream (no-op if it carries no Memory). Pure append:
-// the scheduled multi-resolution rollup (MemorySystem, M6) is the sole authority that
-// bounds the stream, folding old/trivial events into episodic summaries rather than
-// dropping them blindly (which would flatten the story — D4).
+/**
+ * Append a memory to an agent's stream (no-op if it carries no Memory). Pure append:
+ * the scheduled multi-resolution rollup (MemorySystem, M6) is the sole authority that
+ * bounds the stream, folding old/trivial events into episodic summaries rather than
+ * dropping them blindly (which would flatten the story — D4).
+ *
+ * @param world - The world.
+ * @param e - The agent.
+ * @param tick - When it happened.
+ * @param text - What happened, in words.
+ * @param importance - How much it matters to the agent.
+ */
 export function remember(
   world: World, e: EntityId, tick: number, text: string, importance: number,
 ): void {
@@ -23,7 +32,16 @@ export function remember(
   mem.events.push({ tick, text, importance });
 }
 
-// Top-n memories for a query, scored by recency × importance × relevance.
+/**
+ * Top-n memories for a query, scored by recency × importance × relevance.
+ *
+ * @param mem - The agent's memory.
+ * @param query - What the memories should be about.
+ * @param provider - Embeds the query and the memories.
+ * @param n - How many to return.
+ * @param weights - How much each factor counts.
+ * @returns The best memories, best first.
+ */
 export function retrieve(
   mem: Memory, query: string, provider: AIProvider, n: number,
   weights: RetrievalWeights = DEFAULT_WEIGHTS,
@@ -135,15 +153,22 @@ export const CHILD_VOW_SET: ReadonlySet<string> = new Set(Object.values(CHILD_VO
 /** Every adult vow across the nine-cell grid (content-coverage tests + UI). */
 export const ALIGN_VOW_TABLE: Readonly<Record<string, Record<VowTheme, string>>> = ALIGN_ADULT_VOWS;
 
-// Distil a life into a CAUSAL drive (M10 slice 3, D26). Deterministic — no LLM — so it
-// can steer behaviour without breaking replay. Weighs the agent's memories by theme:
-// bonds (family/friends) and toil (work/prosperity) pull toward striving, grit (hardship
-// survived) toward seizing the day, and loss (death/illness) toward grief/withdrawal. The
-// dominant theme sets a bounded `purpose` and names the `vow` it implies. `grit` is tested
-// before `loss` so "survived a grave illness" reads as resilience, not just another loss.
-// `isChild` selects the child vow vocabulary — same drives, age-appropriate words.
-// `align` (M13 s2) selects the grown voice: the same theme swears differently across the
-// nine-cell grid (defaults to TN — the original vocabulary — when absent, e.g. in tests).
+/**
+ * Distil a life into a CAUSAL drive (M10 slice 3, D26). Deterministic — no LLM — so it
+ * can steer behaviour without breaking replay. Weighs the agent's memories by theme:
+ * bonds (family/friends) and toil (work/prosperity) pull toward striving, grit (hardship
+ * survived) toward seizing the day, and loss (death/illness) toward grief/withdrawal. The
+ * dominant theme sets a bounded `purpose` and names the `vow` it implies. `grit` is tested
+ * before `loss` so "survived a grave illness" reads as resilience, not just another loss.
+ * `isChild` selects the child vow vocabulary — same drives, age-appropriate words.
+ * `align` (M13 s2) selects the grown voice: the same theme swears differently across the
+ * nine-cell grid (defaults to TN — the original vocabulary — when absent, e.g. in tests).
+ *
+ * @param events - The agent's memories.
+ * @param isChild - Whether to use the child vow vocabulary.
+ * @param align - The agent's alignment key.
+ * @returns The purpose (bounded) and the vow.
+ */
 export function distill(events: MemoryEntry[], isChild = false, align = 'TN'): { purpose: number; vow: string } {
   let bonds = 0, grit = 0, loss = 0, toil = 0;
   for (const ev of events) {
@@ -164,29 +189,62 @@ export function distill(events: MemoryEntry[], isChild = false, align = 'TN'): {
   return { purpose: drive(toil), vow: V.toil };
 }
 
-// The soul cue (M13 s2): every prompt names the agent's alignment in plain words, so BOTH
-// providers condition on it — the stub parses `soul leans <name>` to pick an alignment-
-// voiced pool, and a live model reads it as natural grounding. Omitted for the unaligned
-// (bare test worlds): the cue simply isn't there and the theme tables carry the line.
+/**
+ * The soul cue (M13 s2): every prompt names the agent's alignment in plain words, so BOTH
+ * providers condition on it — the stub parses `soul leans <name>` to pick an alignment-
+ * voiced pool, and a live model reads it as natural grounding. Omitted for the unaligned
+ * (bare test worlds): the cue simply isn't there and the theme tables carry the line.
+ *
+ * @param alignmentNameLower - The alignment's name in lower case; omitted for the unaligned.
+ * @returns The cue, or an empty string.
+ */
 export function soulCue(alignmentNameLower?: string): string {
   return alignmentNameLower ? ` Their soul leans ${alignmentNameLower}.` : '';
 }
 
+/**
+ * Build the prompt that asks what an agent now believes or values.
+ *
+ * @param name - The agent's name.
+ * @param tick - The current tick.
+ * @param memories - The memories to ground it in.
+ * @param soul - The soul cue, from `soulCue`.
+ * @returns The prompt.
+ */
 export function buildReflectionPrompt(name: string, tick: number, memories: MemoryEntry[], soul = ''): string {
   const lines = memories.map(m => `- ${m.text}`).join('\n');
   return `[t${tick}] Reflecting on the life of ${name} so far:${soul}\n${lines}\n` +
     `In a short phrase, what does ${name} now believe or value?`;
 }
 
-// The three M5-part-2 prompt shapes. Each carries a distinctive cue word ("dream",
-// "resolve", "say to") so a provider — the deterministic stub or a real model —
-// can answer in the right register. Memories ground the line in the agent's life.
+/**
+ * The three M5-part-2 prompt shapes. Each carries a distinctive cue word ("dream",
+ * "resolve", "say to") so a provider — the deterministic stub or a real model —
+ * can answer in the right register. Memories ground the line in the agent's life.
+ *
+ * This one asks for a dream.
+ *
+ * @param name - The agent's name.
+ * @param tick - The current tick.
+ * @param memories - The memories to ground it in.
+ * @param soul - The soul cue, from `soulCue`.
+ * @returns The prompt.
+ */
 export function buildDreamPrompt(name: string, tick: number, memories: MemoryEntry[], soul = ''): string {
   const lines = memories.map(m => `- ${m.text}`).join('\n');
   return `[t${tick}] ${name} sleeps, their mind drifting over:${soul}\n${lines}\n` +
     `Describe ${name}'s dream in one vivid line.`;
 }
 
+/**
+ * Build the prompt that asks what an agent might say to another.
+ *
+ * @param name - The speaker's name.
+ * @param other - The listener's name.
+ * @param tick - The current tick.
+ * @param memories - The speaker's memories to ground it in.
+ * @returns The prompt.
+ */
 export function buildDialoguePrompt(
   name: string, other: string, tick: number, memories: MemoryEntry[],
 ): string {
@@ -195,6 +253,16 @@ export function buildDialoguePrompt(
     `Give one short line ${name} might say to ${other}.`;
 }
 
+/**
+ * Build the prompt that asks what an agent resolves at a turning point.
+ *
+ * @param name - The agent's name.
+ * @param moment - The turning point, in words.
+ * @param tick - The current tick.
+ * @param memories - The memories to ground it in.
+ * @param soul - The soul cue, from `soulCue`.
+ * @returns The prompt.
+ */
 export function buildDecisionPrompt(
   name: string, moment: string, tick: number, memories: MemoryEntry[], soul = '',
 ): string {

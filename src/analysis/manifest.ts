@@ -18,6 +18,7 @@ import type { ScenarioOutcome } from './sweep.ts';
 
 export const MANIFEST_VERSION = 1;
 
+/** What reproduces a run: the manifest's version, a label, how many ticks, and the full config (seed included). */
 export interface RunManifest {
   version: number;
   label?: string;     // a human note; not part of the reproducible identity
@@ -25,6 +26,14 @@ export interface RunManifest {
   config: SimConfig;  // includes the seed — this is what reproduces the run
 }
 
+/**
+ * Build a run's manifest.
+ *
+ * @param config - The run's config, seed included.
+ * @param ticks - How many ticks to run.
+ * @param label - A note for people; not part of the run's identity.
+ * @returns The manifest.
+ */
 export function buildManifest(config: SimConfig, ticks: number, label?: string): RunManifest {
   return { version: MANIFEST_VERSION, ...(label ? { label } : {}), ticks, config };
 }
@@ -44,12 +53,24 @@ function stableStringify(value: unknown): string {
   return JSON.stringify(norm(value), null, 2);
 }
 
+/**
+ * Serialise a manifest as stable JSON: the same manifest always gives the same bytes.
+ *
+ * @param m - The manifest.
+ * @returns The JSON.
+ */
 export function serializeManifest(m: RunManifest): string {
   return stableStringify(m);
 }
 
-// Parse + validate a manifest, failing loud (the project's content ethos) on a bad
-// shape or an unknown version, so a stale/corrupt file aborts rather than misbehaves.
+/**
+ * Parse + validate a manifest, failing loud (the project's content ethos) on a bad
+ * shape or an unknown version, so a stale/corrupt file aborts rather than misbehaves.
+ *
+ * @param json - The manifest's JSON.
+ * @returns The manifest.
+ * @throws Error if the JSON is invalid, the shape is wrong, or the version is unknown.
+ */
 export function parseManifest(json: string): RunManifest {
   let raw: unknown;
   try { raw = JSON.parse(json); }
@@ -65,14 +86,21 @@ export function parseManifest(json: string): RunManifest {
 
 // ── Running a manifest ────────────────────────────────────────────────────────────
 
+/** A reproduced run: its outcome, its measured metrics, and its yearly statistics. */
 export interface ManifestRun {
   outcome: ScenarioOutcome;
   metrics: WorldMetrics;
   stats: StatSample[];   // the world-health time-series accrued during the run
 }
 
-// Reproduce a run from its manifest and measure it. Deterministic: identical input ⇒
-// identical output, every time.
+/**
+ * Reproduce a run from its manifest and measure it. Deterministic: identical input ⇒
+ * identical output, every time.
+ *
+ * @param m - The manifest.
+ * @param content - The loaded content.
+ * @returns The run's outcome, metrics and statistics.
+ */
 export function runManifest(m: RunManifest, content: Content): ManifestRun {
   const cfg = m.config;
   const { world, rng, clockEntity } = createSimulation(cfg, content);
@@ -108,8 +136,13 @@ export function runManifest(m: RunManifest, content: Content): ManifestRun {
 const STAT_COLUMNS: (keyof StatSample)[] =
   ['year', 'population', 'births', 'deaths', 'marriages', 'mages', 'gini', 'medianWealth', 'avgAge'];
 
-// The world-health time-series as CSV (one row per sampled year) — the analysable
-// tabular export, ready for a spreadsheet or a plotting script.
+/**
+ * The world-health time-series as CSV (one row per sampled year) — the analysable
+ * tabular export, ready for a spreadsheet or a plotting script.
+ *
+ * @param samples - The yearly snapshots.
+ * @returns The CSV, with a header row.
+ */
 export function statsToCSV(samples: StatSample[]): string {
   const head = STAT_COLUMNS.join(',');
   const rows = samples.map(s => STAT_COLUMNS.map(c => String(s[c])).join(','));
@@ -118,7 +151,12 @@ export function statsToCSV(samples: StatSample[]): string {
 
 // ── Run-diff ──────────────────────────────────────────────────────────────────────
 
-// Flatten the measured metrics to a flat key→number record, for diffing two runs.
+/**
+ * Flatten the measured metrics to a flat key→number record, for diffing two runs.
+ *
+ * @param m - The metrics.
+ * @returns The metrics, by dotted key.
+ */
 export function flattenMetrics(m: WorldMetrics): Record<string, number> {
   const r: Record<string, number> = {
     'wealth.gini': m.wealthGini,
@@ -148,10 +186,18 @@ export function flattenMetrics(m: WorldMetrics): Record<string, number> {
   return r;
 }
 
+/** One metric that differs between two runs: its key, both values and the change. */
 export interface MetricDiff { key: string; a: number; b: number; delta: number; }
 
-// The keys whose values differ between two runs (beyond eps), sorted. An empty result
-// means the two runs measured identically — e.g. re-running one manifest.
+/**
+ * The keys whose values differ between two runs (beyond eps), sorted. An empty result
+ * means the two runs measured identically — e.g. re-running one manifest.
+ *
+ * @param a - One run's flattened metrics.
+ * @param b - The other's.
+ * @param eps - How large a difference counts.
+ * @returns The differences, by key.
+ */
 export function diffRecords(
   a: Record<string, number>, b: Record<string, number>, eps = 1e-9,
 ): MetricDiff[] {

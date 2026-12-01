@@ -45,6 +45,7 @@ import { createWonders } from './systems/WonderSystem.ts';
 import { createInterventions } from './interventions.ts';
 import { word } from '../lang/language.ts';
 
+/** A running simulation: the world, its seeded random source, the clock's entity and the content. */
 export interface Simulation {
   world: World;
   rng: RNG;
@@ -227,6 +228,13 @@ function seedReligions(world: World, cfg: SimConfig, rng: RNG): void {
   }
 }
 
+/**
+ * Create a simulation from a config: the map, its life, the founding folk and the world's stores.
+ *
+ * @param cfg - The simulation's settings, seed included.
+ * @param content - The loaded content.
+ * @returns The simulation.
+ */
 export function createSimulation(cfg: SimConfig, content: Content): Simulation {
   const world = new World();
   const rng = createRNG(cfg.seed);

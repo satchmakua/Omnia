@@ -7,6 +7,7 @@ import { defaultConfig } from '../sim/config.ts';
 import type { Skin } from './skin.ts';
 import type { Temperament } from '../event/director.ts';
 
+/** What the pause menu's buttons do. */
 export interface PauseActions {
   onResume: () => void;
   onRestart: () => void;
@@ -16,7 +17,7 @@ export interface PauseActions {
   onQuit: () => void;
 }
 
-// The save-manager screen (M12): many named worlds, instant snapshot load, disk export/import.
+/** The save-manager screen (M12): many named worlds, instant snapshot load, disk export/import. */
 export interface SavesActions {
   list: () => Promise<SaveMeta[]>;
   onSaveAs: (name: string) => Promise<void>;
@@ -54,9 +55,11 @@ const CONTROLS: [string, string][] = [
   ['H', 'toggle Town Happenings'],
 ];
 
-// What the start screen collects to begin a run. `skin` is presentation-only (M34); `temperament` is
-// the Storyteller — how hard the world pushes its drama (M32 s2); `god` arms god mode before the world
-// begins (M27 — also toggleable in-game via Settings or the G key).
+/**
+ * What the start screen collects to begin a run. `skin` is presentation-only (M34); `temperament` is
+ * the Storyteller — how hard the world pushes its drama (M32 s2); `god` arms god mode before the world
+ * begins (M27 — also toggleable in-game via Settings or the G key).
+ */
 export interface SetupOptions { seed: number; population: number; mapSize: number; skin: Skin; temperament: Temperament; god: boolean; }
 
 // The visual skins offered on the start screen (M34).
@@ -126,6 +129,7 @@ function smallBtn(label: string): HTMLButtonElement {
 const escapeHtml = (s: string): string =>
   s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] ?? c));
 
+/** The start and pause menus: a full-screen overlay that holds the sim behind it. */
 export class Menu {
   private readonly backdrop: HTMLDivElement;
   private readonly card: HTMLDivElement;
@@ -149,9 +153,15 @@ export class Menu {
     document.body.appendChild(this.backdrop);
   }
 
+  /**
+   * Whether a menu is open.
+   *
+   * @returns Whether one is.
+   */
   get isOpen(): boolean { return this._open; }
 
   private open(): void { this._open = true; this.backdrop.style.display = 'flex'; }
+  /** Close the menu. */
   hide(): void { this._open = false; this.backdrop.style.display = 'none'; }
 
   private title(text: string, sub: string): HTMLDivElement {
@@ -162,6 +172,12 @@ export class Menu {
     return wrap;
   }
 
+  /**
+   * Show the start screen: seed, population, map size, skin, storyteller and god mode.
+   *
+   * @param defaults - The options it starts with.
+   * @param onStart - Called with the chosen options.
+   */
   showStart(defaults: SetupOptions, onStart: (opts: SetupOptions) => void): void {
     this.card.innerHTML = '';
     this.card.appendChild(this.title('Omnia', 'the everything simulator — a town of deep little lives'));
@@ -292,6 +308,11 @@ export class Menu {
     this.open();
   }
 
+  /**
+   * Show the pause menu.
+   *
+   * @param a - What its buttons do.
+   */
   showPause(a: PauseActions): void {
     this.card.innerHTML = '';
     this.card.appendChild(this.title('Paused', 'time is held'));
@@ -311,8 +332,12 @@ export class Menu {
     this.open();
   }
 
-  // The save manager (M12): save the current world under a name, load/delete any saved
-  // world (instant snapshot), or export/import a world to/from a .omnia file.
+  /**
+   * The save manager (M12): save the current world under a name, load/delete any saved
+   * world (instant snapshot), or export/import a world to/from a .omnia file.
+   *
+   * @param a - What the save manager's actions do.
+   */
   showSaves(a: SavesActions): void {
     this.card.innerHTML = '';
     this.card.appendChild(this.title('Saved worlds', 'snapshot saves — instant to load'));
@@ -372,7 +397,11 @@ export class Menu {
     this.open();
   }
 
-  // The controls reference (Esc → Controls), replacing the old always-on HUD strip.
+  /**
+   * The controls reference (Esc → Controls), replacing the old always-on HUD strip.
+   *
+   * @param onBack - Called when the screen is closed.
+   */
   showControls(onBack: () => void): void {
     this.card.innerHTML = '';
     this.card.appendChild(this.title('Controls', 'how to get around'));
@@ -387,6 +416,16 @@ export class Menu {
     this.open();
   }
 
+  /**
+   * Show the settings: the seed for a fresh run, live model, god mode and the skin.
+   *
+   * @param currentSeed - The current seed.
+   * @param currentSpeed - The current speed, in ticks per second.
+   * @param liveModel - Whether the live model is on.
+   * @param godMode - Whether god mode is on.
+   * @param currentSkin - The current skin.
+   * @param a - What the settings' actions do.
+   */
   showSettings(currentSeed: number, currentSpeed: number, liveModel: boolean, godMode: boolean, currentSkin: Skin, a: SettingsActions): void {
     this.card.innerHTML = '';
     this.card.appendChild(this.title('Settings', 'tunables for a fresh run'));
@@ -431,6 +470,7 @@ export class Menu {
   }
 }
 
+/** What the settings screen's actions do. */
 export interface SettingsActions {
   onApply: (seed: number) => void;
   onToggleLive: () => void;

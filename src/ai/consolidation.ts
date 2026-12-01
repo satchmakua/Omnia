@@ -14,8 +14,14 @@ function plural(n: number, w: string): string {
   return `${n} ${w}${n === 1 ? '' : 's'}`;
 }
 
-// Roll a block of (older) raw events into one episodic digest. Notable events are
-// named; everything else dissolves into "and N quieter days".
+/**
+ * Roll a block of (older) raw events into one episodic digest. Notable events are
+ * named; everything else dissolves into "and N quieter days".
+ *
+ * @param block - The raw events to digest, oldest first.
+ * @param threshold - The importance at which an event is named.
+ * @returns The digest.
+ */
 export function summarizeBlock(block: MemoryEntry[], threshold: number): EpisodicSummary {
   const notable = block.filter(e => e.importance >= threshold);
   const named = notable.slice(0, MAX_NAMED).map(e => e.text);
@@ -35,9 +41,15 @@ export function summarizeBlock(block: MemoryEntry[], threshold: number): Episodi
   };
 }
 
-// Merge two adjacent summaries (a older than b) into one coarser era. The more
-// notable era keeps its words; the less notable blurs to its span and count — the
-// downsampling that keeps deep history cheap without flattening the vivid bits.
+/**
+ * Merge two adjacent summaries (a older than b) into one coarser era. The more
+ * notable era keeps its words; the less notable blurs to its span and count — the
+ * downsampling that keeps deep history cheap without flattening the vivid bits.
+ *
+ * @param a - The older summary.
+ * @param b - The newer summary.
+ * @returns The merged era.
+ */
 export function mergeSummaries(a: EpisodicSummary, b: EpisodicSummary): EpisodicSummary {
   const keep = a.importance >= b.importance ? a : b;
   return {
@@ -49,8 +61,17 @@ export function mergeSummaries(a: EpisodicSummary, b: EpisodicSummary): Episodic
   };
 }
 
-// Apply one rollup to an agent's memory if its working set has overgrown. Returns
-// whether anything changed. Mutates `mem` in place.
+/**
+ * Apply one rollup to an agent's memory if its working set has overgrown. Returns
+ * whether anything changed. Mutates `mem` in place.
+ *
+ * @param mem - The agent's memory.
+ * @param workingMemorySize - How many raw events the working set may hold.
+ * @param retain - How many of the newest raw events a rollup keeps raw.
+ * @param threshold - The importance at which an event is named in its digest.
+ * @param maxSummaries - The most summaries kept before the oldest merge.
+ * @returns Whether anything changed.
+ */
 export function consolidateMemory(
   mem: Memory, workingMemorySize: number, retain: number, threshold: number, maxSummaries: number,
 ): boolean {

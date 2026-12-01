@@ -21,9 +21,15 @@ const STYLE: Record<string, { glyph: string; color: string; label: string }> = {
 };
 const KINDS = Object.keys(STYLE) as EventKind[];
 
+/** The Events lens (hotkey M): a timeline of world events, disasters and the paranormal. */
 export class EventsDashboard extends ModalPanel {
   constructor() { super('Events', '600px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void {
     const ents = world.query(C_EVENTLOG);
     const log = ents.length ? world.getComponent<EventLogData>(ents[0], C_EVENTLOG) : undefined;

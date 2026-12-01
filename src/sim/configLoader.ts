@@ -8,6 +8,13 @@ import { parse } from 'yaml';
 import { defaultConfig } from './config.ts';
 import type { SimConfig } from './config.ts';
 
+/**
+ * Load the simulation's tunables from YAML, over the typed defaults; see the module comment.
+ *
+ * @param yamlText - The YAML text; omitted keys keep their defaults.
+ * @returns The config.
+ * @throws Error if the YAML is invalid, not a mapping, names an unknown tunable or holds a non-number.
+ */
 export function loadSimConfig(yamlText: string): SimConfig {
   let parsed: unknown;
   try { parsed = parse(yamlText) ?? {}; }

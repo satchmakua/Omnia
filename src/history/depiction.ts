@@ -7,11 +7,24 @@ import type { ChronicleData } from './chronicle.ts';
 
 const SCENE_IMPORTANCE = 0.78;   // only the loudest legends are worth graving into stone
 
+/**
+ * A 32-bit integer hash, for choosing deterministically without the sim's random source.
+ *
+ * @param n - The number to hash.
+ * @returns The hash, as an unsigned 32-bit integer.
+ */
 export function hash32(n: number): number {
   let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
   return h >>> 0;
 }
 
+/**
+ * Choose a grand scene from the Chronicle's loudest legends and its ages, for an artwork to depict.
+ *
+ * @param ch - The Chronicle, if there is one.
+ * @param seed - Picks the scene, the same scene for the same seed.
+ * @returns The scene, without a trailing full stop, or undefined if there is none.
+ */
 export function depictableScene(ch: ChronicleData | undefined, seed: number): string | undefined {
   if (!ch) return undefined;
   const scenes: string[] = [];

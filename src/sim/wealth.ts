@@ -5,6 +5,7 @@ import { C_AGENT, C_WALLET } from './components.ts';
 import type { Wallet } from './components.ts';
 import { netWorth } from './economy.ts';
 
+/** The living's gold at a glance: how many, the range, mean, median, Gini, and how many are in debt. */
 export interface WealthStats {
   count: number;
   min: number;
@@ -15,8 +16,13 @@ export interface WealthStats {
   inDebt: number;   // how many agents currently owe more than they hold
 }
 
-// Gini coefficient over non-negative values (gold holdings). Returns 0 for an
-// empty or all-zero set.
+/**
+ * Gini coefficient over non-negative values (gold holdings). Returns 0 for an
+ * empty or all-zero set.
+ *
+ * @param values - The values; negative ones are ignored.
+ * @returns The coefficient, 0 to 1.
+ */
 export function gini(values: number[]): number {
   const v = values.filter(x => x >= 0);
   const n = v.length;
@@ -30,6 +36,12 @@ export function gini(values: number[]): number {
   return (2 * cum) / (n * total) - (n + 1) / n;
 }
 
+/**
+ * Summarise the living's gold.
+ *
+ * @param world - The world.
+ * @returns The summary.
+ */
 export function wealthStats(world: World): WealthStats {
   const wallets: Wallet[] = [];
   for (const e of world.query(C_AGENT, C_WALLET)) {

@@ -7,9 +7,19 @@ import type { RNG } from '../sim/rng.ts';
 const smooth = (t: number): number => t * t * (3 - 2 * t);          // smoothstep ease
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-// An elevation field in [0,1], length width*height. `baseCells` is the coarsest lattice resolution
-// across the map (bigger ⇒ more, smaller landmasses); each octave doubles it and scales its weight by
-// `persistence` (higher ⇒ rougher coastlines).
+/**
+ * An elevation field in [0,1], length width*height. `baseCells` is the coarsest lattice resolution
+ * across the map (bigger ⇒ more, smaller landmasses); each octave doubles it and scales its weight by
+ * `persistence` (higher ⇒ rougher coastlines).
+ *
+ * @param rng - The seeded random source.
+ * @param width - The map's width.
+ * @param height - The map's height.
+ * @param octaves - How many octaves to sum.
+ * @param baseCells - The coarsest lattice's cells across the map.
+ * @param persistence - How much each octave's weight shrinks.
+ * @returns The field.
+ */
 export function fractalHeight(
   rng: RNG, width: number, height: number, octaves = 4, baseCells = 3, persistence = 0.5,
 ): Float32Array {

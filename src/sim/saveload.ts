@@ -17,11 +17,12 @@ import { RecordedProvider } from '../ai/recording.ts';
 
 export const SAVE_VERSION = 2;   // v1 = replay-only; v2 adds the instant-load world snapshot
 
-// The whole world as plain data + the RNG position, so a load can rebuild state directly.
+/** The whole world as plain data + the RNG position, so a load can rebuild state directly. */
 export interface WorldSnapshot extends WorldData {
   rngState: number;
 }
 
+/** A saved run: its version, tick, config, recorded model responses and god-mode acts, and (from v2) a snapshot. */
 export interface SaveGame {
   version: number;
   savedAtTick: number;      // ticks to replay if loading via the replay fallback
@@ -31,7 +32,13 @@ export interface SaveGame {
   snapshot?: WorldSnapshot; // v2: the world + RNG, for an instant load
 }
 
-// Capture the current run (a pure read — does not touch the sim).
+/**
+ * Capture the current run (a pure read — does not touch the sim).
+ *
+ * @param sim - The running simulation.
+ * @param cfg - The simulation's settings.
+ * @returns The save.
+ */
 export function buildSave(sim: Simulation, cfg: SimConfig): SaveGame {
   const tick = sim.world.getComponent<Clock>(sim.clockEntity, C_CLOCK)!.tick;
   const recEnts = sim.world.query(C_AIRECORD);
@@ -44,8 +51,15 @@ export function buildSave(sim: Simulation, cfg: SimConfig): SaveGame {
   return { version: SAVE_VERSION, savedAtTick: tick, config: cfg, ai, interventions, snapshot };
 }
 
-// Restore a saved run. With a snapshot (v2) it's instant — rebuild the world + RNG directly.
-// Without one (v1, or a deliberate cross-check) it replays from the config to the saved tick.
+/**
+ * Restore a saved run. With a snapshot (v2) it's instant — rebuild the world + RNG directly.
+ * Without one (v1, or a deliberate cross-check) it replays from the config to the saved tick.
+ *
+ * @param save - The save.
+ * @param content - The loaded content.
+ * @returns The simulation.
+ * @throws Error if the save's version is unsupported.
+ */
 export function loadSave(save: SaveGame, content: Content): Simulation {
   if (save.version !== 1 && save.version !== 2) {
     throw new Error(`save: unsupported version ${save.version} (expected 1 or 2)`);
@@ -83,11 +97,23 @@ function reviver(_key: string, value: unknown): unknown {
   return value;
 }
 
+/**
+ * Serialise a save as JSON, the map's typed arrays included.
+ *
+ * @param s - The save.
+ * @returns The JSON.
+ */
 export function serializeSave(s: SaveGame): string {
   return JSON.stringify(s, replacer);
 }
 
-// Parse + validate a save, failing loud on a bad shape or unknown version.
+/**
+ * Parse + validate a save, failing loud on a bad shape or unknown version.
+ *
+ * @param json - The save's JSON.
+ * @returns The save.
+ * @throws Error if the JSON is invalid, the shape is wrong, or the version is unknown.
+ */
 export function parseSave(json: string): SaveGame {
   let raw: unknown;
   try { raw = JSON.parse(json, reviver); }

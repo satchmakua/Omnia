@@ -35,6 +35,7 @@ const RULE = 'border-color:rgba(255,255,255,0.1);margin:8px 0';
 // Tech-tier → era label (M17), mirroring the Knowledge tab — so a clan's tech age reads on its folk.
 const ERA_NAMES = ['Tribal Age', 'Tribal Age', 'Bronze Age', 'Iron Age', 'Medieval Age', 'Industrial Age', 'Modern Age', 'Sci-Fi Age'];
 
+/** The Inspector: the panel that shows whatever soul, tile or clan was clicked. */
 export class Inspector {
   private readonly panel: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
@@ -79,6 +80,12 @@ export class Inspector {
     document.body.appendChild(this.panel);
   }
 
+  /**
+   * Inspect an entity.
+   *
+   * @param entity - The entity.
+   * @param world - The world.
+   */
   inspect(entity: EntityId, world: World): void {
     this.selected = entity;
     this.selectedTile = null;   // an entity click supersedes a tile click
@@ -87,7 +94,13 @@ export class Inspector {
     this._render(entity, world);
   }
 
-  // Inspect a bare tile (M24): clicking empty ground/water shows the terrain itself.
+  /**
+   * Inspect a bare tile (M24): clicking empty ground/water shows the terrain itself.
+   *
+   * @param x - The tile's column.
+   * @param y - The tile's row.
+   * @param world - The world.
+   */
   inspectTile(x: number, y: number, world: World): void {
     this.selected = null;
     this.selectedTile = { x, y };
@@ -96,8 +109,13 @@ export class Inspector {
     this.bodyEl.innerHTML = this._tile(world, x, y);
   }
 
-  // Inspect a clan by its banner (M31 s2): clan seats are flown on the map but aren't ECS entities,
-  // so they get their own selection path — the clan itself as the subject, not one of its folk.
+  /**
+   * Inspect a clan by its banner (M31 s2): clan seats are flown on the map but aren't ECS entities,
+   * so they get their own selection path — the clan itself as the subject, not one of its folk.
+   *
+   * @param orgId - The clan's id.
+   * @param world - The world.
+   */
   inspectOrg(orgId: string, world: World): void {
     this.selected = null;
     this.selectedTile = null;
@@ -106,11 +124,25 @@ export class Inspector {
     this.bodyEl.innerHTML = this._org(world, orgId);
   }
 
-  /** The currently-inspected entity, if any (used by the family-tree dashboard). */
+  /**
+   * The currently-inspected entity, if any (used by the family-tree dashboard).
+   *
+   * @returns The entity, or null.
+   */
   get selectedEntity(): EntityId | null { return this.selected; }
 
+  /**
+   * Whether the inspector is showing.
+   *
+   * @returns Whether it is.
+   */
   get isOpen(): boolean { return this.panel.style.display !== 'none'; }
 
+  /**
+   * Re-render whatever is being inspected, noting a clan or soul that is gone.
+   *
+   * @param world - The world.
+   */
   update(world: World): void {
     if (this.selectedOrg !== null) {
       const store = getOrgStore(world);
@@ -133,6 +165,7 @@ export class Inspector {
     this._render(this.selected, world);
   }
 
+  /** Clear the selection and hide the panel. */
   close(): void {
     this.selected = null;
     this.selectedTile = null;

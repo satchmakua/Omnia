@@ -18,12 +18,18 @@ import { defaultConfig } from '../sim/config.ts';
 type Cat = 'race' | 'animal' | 'monster';
 interface Entry { cat: Cat; key: string; name: string; iconKey: Category; color: string; desc?: string; emojiKey?: string; }
 
+/** The Bestiary lens (hotkey B): every living thing the world can hold, its live count, and when it was last seen. */
 export class BestiaryDashboard extends ModalPanel {
   private readonly catalog: Entry[] = [];
   private readonly seen = new Map<string, number>();   // entry key → tick it was last present
   private readonly peak = new Map<string, number>();   // entry key → largest count ever observed
   private live = new Map<string, number>();            // entry key → current count
 
+  /**
+   * Build the catalogue from the content's races, animals and monsters.
+   *
+   * @param content - The loaded content.
+   */
   constructor(content: Content) {
     super('Bestiary', '600px');
     for (const s of content.species.all()) {
@@ -39,7 +45,11 @@ export class BestiaryDashboard extends ModalPanel {
     }
   }
 
-  /** Tally what's abroad and stamp "last seen" — call every frame, regardless of tab visibility. */
+  /**
+   * Tally what's abroad and stamp "last seen" — call every frame, regardless of tab visibility.
+   *
+   * @param world - The world.
+   */
   observe(world: World): void {
     const tick = this.tickOf(world);
     this.live = this.tally(world);
@@ -49,6 +59,11 @@ export class BestiaryDashboard extends ModalPanel {
     }
   }
 
+  /**
+   * Observe the world, then render the catalogue.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.observe(world); this.render(world); }
 
   private tickOf(world: World): number {

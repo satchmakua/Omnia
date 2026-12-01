@@ -31,12 +31,27 @@ function metric(label: string, value: string, color = '#e6e6f0'): string {
     <div style="font-size:18px;color:${color}">${value}</div></div>`;
 }
 
+/** The Economy dashboard (hotkey E): wealth distribution, employment, and every business with its staff and balance. */
 export class EconomyDashboard extends ModalPanel {
   constructor() { super('Economy', '600px'); }
 
+  /**
+   * Open the dashboard (rendering it) or close it.
+   *
+   * @param world - The world.
+   */
   toggle(world: World): void { if (this.visible) this.hide(); else { this.reveal(); this.render(world); } }
+  /**
+   * Re-render the dashboard if it is open.
+   *
+   * @param world - The world.
+   */
   refresh(world: World): void { if (this.visible) this.render(world); }
-  /** Render into the (master-hosted) content element, regardless of standalone visibility. */
+  /**
+   * Render into the (master-hosted) content element, regardless of standalone visibility.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

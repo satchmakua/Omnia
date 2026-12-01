@@ -42,6 +42,12 @@ function eligibleQuest(
   return null;
 }
 
+/**
+ * Resolve active quests against what has happened, and let folk take up new ones.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runQuestSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

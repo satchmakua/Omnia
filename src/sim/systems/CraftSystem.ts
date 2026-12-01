@@ -22,6 +22,13 @@ function hasInputs(inv: Inventory, r: Recipe): boolean {
   return true;
 }
 
+/**
+ * Let each employed crafter turn the materials in their bag into a good.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ * @param content - The loaded content.
+ */
 export function runCraftSystem(world: World, cfg: SimConfig, content: Content): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

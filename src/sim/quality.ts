@@ -14,9 +14,14 @@ export const MASTERWORK = QUALITY_NAMES.length - 1;   // the top tier (5) — a 
 const VALUE_MULT = [1.0, 1.0, 1.0, 1.2, 1.45, 1.8];
 const POWER_MULT = [1.0, 1.0, 1.0, 1.1, 1.25, 1.45];
 
-// A crafter's skill (0..10) → the quality tier (0..5) of what they make right now. Calibrated to the
-// skill the town actually reaches: most hands make plain work, the practised turn out fine/superior,
-// and only a true master (skill ≥ 8, the rare deep-time grandmaster) leaves a masterwork.
+/**
+ * A crafter's skill (0..10) → the quality tier (0..5) of what they make right now. Calibrated to the
+ * skill the town actually reaches: most hands make plain work, the practised turn out fine/superior,
+ * and only a true master (skill ≥ 8, the rare deep-time grandmaster) leaves a masterwork.
+ *
+ * @param skill - The crafter's skill, 0 to 10.
+ * @returns The tier, 0 to 5.
+ */
 export function qualityFromSkill(skill: number): number {
   if (skill < 1.5) return 0;   // shoddy
   if (skill < 3) return 1;     // poor
@@ -26,9 +31,33 @@ export function qualityFromSkill(skill: number): number {
   return 5;                    // masterwork
 }
 
+/**
+ * The factor a quality tier puts on a good's trade worth.
+ *
+ * @param tier - The tier.
+ * @returns The factor.
+ */
 export const qualityValueMultiplier = (tier: number): number => VALUE_MULT[clampTier(tier)];   // trade worth
+/**
+ * The factor a quality tier puts on a weapon's or armour's power (a bonus only).
+ *
+ * @param tier - The tier.
+ * @returns The factor.
+ */
 export const qualityPowerMultiplier = (tier: number): number => POWER_MULT[clampTier(tier)];   // combat power (bonus-only)
+/**
+ * The name of a quality tier.
+ *
+ * @param tier - The tier.
+ * @returns The name.
+ */
 export const qualityName = (tier: number): string => QUALITY_NAMES[clampTier(tier)];
+/**
+ * Whether a quality tier is a masterwork.
+ *
+ * @param tier - The tier.
+ * @returns Whether it is.
+ */
 export const isMasterwork = (tier: number): boolean => tier >= MASTERWORK;
 
 function clampTier(t: number): number { return Math.max(0, Math.min(MASTERWORK, Math.round(t))); }

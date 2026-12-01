@@ -24,9 +24,15 @@ function lean(v: number, lowPole: string, highPole: string): string {
   return 'balanced';
 }
 
+/** The Society lens (hotkey S): the town's alignment grid, how the outlaws compare, and its personalities. */
 export class SocietyDashboard extends ModalPanel {
   constructor() { super('Society', '560px'); }
 
+  /**
+   * Render the lens from the current world.
+   *
+   * @param world - The world.
+   */
   update(world: World): void { this.render(world); }
 
   private render(world: World): void {

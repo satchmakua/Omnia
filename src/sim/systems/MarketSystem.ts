@@ -11,6 +11,12 @@ import {
   getMarket, measureSupplyDemand, clearingPrice, foodSalesGold, foodBusinessWorkers,
 } from '../market.ts';
 
+/**
+ * Ease the provisions price toward its clearing level, before the cost of living is charged.
+ *
+ * @param world - The world.
+ * @param cfg - The simulation's settings.
+ */
 export function runMarketSystem(world: World, cfg: SimConfig): void {
   const clockEnts = world.query(C_CLOCK);
   if (!clockEnts.length) return;

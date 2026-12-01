@@ -27,6 +27,13 @@ function dominantBiomeName(map: TileMapData): string {
   return map.biomeNames[best < 0 ? 0 : best];
 }
 
+/**
+ * Invent the world's backstory — a cataclysm, a lost art, an omen — as its first Chronicle entries.
+ *
+ * @param rng - The seeded random source.
+ * @param map - The tile map, for the land the folk dwell in.
+ * @returns The entries, oldest first.
+ */
 export function generateBackstory(rng: RNG, map: TileMapData): ChronicleEntry[] {
   const cataclysm = rngChoice(rng, CATACLYSMS);
   const lostArt   = rngChoice(rng, LOST_ARTS);
